@@ -30,7 +30,9 @@ export interface GiftImageAsset {
 
 // Box / unwrap / reveal visuals (sprite sheets where `frames` > 1).
 export const GIFT_IMAGES = {
-  boxClosed: { file: '/gift/box-closed.svg', w: 512, h: 512, frames: 1, fps: 8, desc: 'กล่องของขวัญปิด (intro + ก่อนแกะ) — วาด idle 4–6 เฟรม ~8fps ได้ (ขยับเบาๆ)' },
+  // มาสคอต "น้องปู" idle (น้องหลิว ส่ง 2026-11-30, g02). GIF เล่นเองใน <img> จึง frames:1.
+  // หมายเหตุ: เวอร์ชันนี้พื้นขาว (ยังไม่โปร่งใส) — รอไฟล์ transparent/เฟรมแยกจากน้องหลิว แล้ว overwrite ไฟล์เดิมได้เลย ไม่ต้องแก้โค้ด.
+  boxClosed: { file: '/gift/nongpu-idle.gif', w: 512, h: 512, frames: 1, fps: 8, desc: 'มาสคอตน้องปู (กล่องของขวัญกระดึ๊บ) idle — ใช้ intro + ก่อนแกะ' },
   boxShake: { file: '/gift/box-shake.png', w: 512, h: 512, frames: 4, fps: 16, desc: 'กล่องสั่น 4 เฟรม — เล่นตอนใส่รหัสผิด' },
   ribbon: { file: '/gift/ribbon.svg', w: 512, h: 512, frames: 1, desc: 'ริบบิ้น/โบว์ — sprite 4–6 เฟรม คลายโบว์ (แตะ 1 ครั้ง = เลื่อน 1 เฟรม)' },
   wrap: { file: '/gift/wrap.svg', w: 512, h: 512, frames: 1, desc: 'กระดาษห่อ (ลายเทศกาล) — ปลิวออกตอนแกะเสร็จ' },
