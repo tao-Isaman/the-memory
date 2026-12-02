@@ -105,7 +105,7 @@ export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) 
       </div>
 
       {/* น้องปู: idle (animated WebP) → box-shake sprite once on a wrong code → idle */}
-      <div className="relative h-32 w-32" data-testid="gift-code-mascot" data-state={boxShakeRun ? 'shake' : 'idle'}>
+      <div className="relative aspect-square w-[min(88vw,40vh)] max-w-full" data-testid="gift-code-mascot" data-state={boxShakeRun ? 'shake' : 'idle'}>
         {boxShakeRun ? (
           <GiftSprite
             key={boxShakeRun}

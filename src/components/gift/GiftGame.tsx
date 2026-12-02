@@ -111,7 +111,7 @@ export default function GiftGame() {
         {scene === 'intro' && (
           <div className="flex h-full flex-col items-center justify-center gap-5 px-6 text-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={GIFT_IMAGES.boxClosed.file} alt="กล่องของขวัญ" width={200} height={200} className="drop-shadow-2xl" />
+            <img src={GIFT_IMAGES.boxClosed.file} alt="กล่องของขวัญ" width={512} height={512} className="aspect-square w-[min(88vw,46vh)] max-w-full object-contain drop-shadow-2xl" />
             <h1 className="text-2xl font-bold">ข้างในมีของขวัญ<br />ถึงคนที่คุณคิดถึง… 🎁</h1>
             <p className="text-white/70">ใส่ชื่อคนคนนั้น แล้วเปิดกล่องไปด้วยกัน</p>
             <input
@@ -139,7 +139,7 @@ export default function GiftGame() {
               type="button"
               onClick={tapUnwrap}
               aria-label="แตะเพื่อแกะกล่อง"
-              className="relative h-56 w-56 active:scale-95"
+              className="relative aspect-square w-[min(92vw,62vh)] max-w-full active:scale-95"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={GIFT_IMAGES.boxClosed.file} alt="กล่อง" className="absolute inset-0 h-full w-full object-contain" />
