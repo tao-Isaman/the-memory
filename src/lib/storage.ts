@@ -1,6 +1,9 @@
 import { Memory, MemoryStory, MemoryStatus, MemoryTheme } from '@/types/memory';
 import { getSupabaseBrowserClient } from './supabase';
 import { Database, Json } from '@/types/database';
+import { jsonToStory, mergeUnlockedStories } from './shared-memory';
+
+export { mergeUnlockedStories };
 
 type DbMemory = Database['public']['Tables']['memories']['Row'];
 type DbStory = Database['public']['Tables']['stories']['Row'];
@@ -78,6 +81,60 @@ export async function getMemoryById(id: string): Promise<Memory | null> {
   // Sort stories by priority
   const sortedStories = (memory.stories || []).sort((a, b) => a.priority - b.priority);
   return toMemory(memory, sortedStories);
+}
+
+/**
+ * Viewer load path (C3/H4): read ONE memory by exact id through the
+ * get_shared_memory RPC. The public table SELECT is owner-only, so a logged-out
+ * recipient reaches a memory only via this RPC, which returns an active memory
+ * (or the owner's own) with Stripe ids / paid_at removed, gate secrets
+ * (PIN / quiz answer) stripped, and post-gate story content withheld
+ * (content = { locked: true }) until the gate is passed.
+ */
+export async function getSharedMemory(id: string): Promise<Memory | null> {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) return null;
+
+  const { data, error } = await supabase.rpc('get_shared_memory', { p_id: id });
+  if (error || !data) {
+    if (error) console.error('Error fetching shared memory:', error);
+    return null;
+  }
+  const d = data as Record<string, unknown>;
+  const stories = ((d.stories as Record<string, unknown>[]) || [])
+    .map(jsonToStory)
+    .sort((a, b) => a.priority - b.priority);
+  return {
+    id: String(d.id),
+    userId: (d.user_id as string) || '',
+    title: (d.title as string) || '',
+    stories,
+    createdAt: String(d.created_at),
+    updatedAt: String(d.updated_at),
+    status: ((d.status as string) || 'pending') as MemoryStatus,
+    theme: ((d.theme as string) || 'love') as MemoryTheme,
+    shareToUniverse: (d.share_to_universe as boolean) ?? true,
+  };
+}
+
+/**
+ * H4: verify a PIN / quiz answer SERVER-SIDE via the verify_memory_gate RPC.
+ * On success returns the newly-unlocked stories (content filled in, still
+ * sanitized), to be merged with mergeUnlockedStories. Returns null on a wrong
+ * answer or any error — the secret is never sent to or compared in the browser.
+ */
+export async function verifyMemoryGate(
+  memoryId: string, storyId: string, answer: string
+): Promise<MemoryStory[] | null> {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc('verify_memory_gate', {
+    p_memory_id: memoryId, p_story_id: storyId, p_answer: String(answer),
+  });
+  if (error || !data) return null;
+  const d = data as Record<string, unknown>;
+  if (!d.ok) return null;
+  return ((d.stories as Record<string, unknown>[]) || []).map(jsonToStory);
 }
 
 // Save (create or update) a memory - OPTIMIZED: Reduced round-trips

@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback, useMemo, use, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link, useRouter } from '@/i18n/navigation';
 import { Memory, MemoryStory, MemoryTheme } from '@/types/memory';
-import { getMemoryById } from '@/lib/storage';
+import { getSharedMemory, verifyMemoryGate, mergeUnlockedStories } from '@/lib/storage';
 import Mascot from '@/components/Mascot';
 import { getThemeColors } from '@/lib/themes';
 import { useAuth } from '@/hooks/useAuth';
@@ -79,7 +79,7 @@ export default function MemoryViewerPage({ params }: PageProps) {
 
   useEffect(() => {
     async function loadMemory() {
-      const foundMemory = await getMemoryById(id);
+      const foundMemory = await getSharedMemory(id);
       if (foundMemory) {
         setMemory(foundMemory);
         const sortedStories = [...foundMemory.stories].sort((a, b) => a.priority - b.priority);
@@ -136,6 +136,16 @@ export default function MemoryViewerPage({ params }: PageProps) {
       setIsPasswordLocked(false);
     }
   }, [sortedMemory, currentIndex, navigateWithTransition]);
+
+  // C3/H4: verify a gate server-side; on success merge the newly-unlocked
+  // stories (content filled in) into state so the next segments can render.
+  // The PIN / quiz answer is never compared in the browser.
+  const verifyGate = useCallback(async (storyId: string, answer: string | number): Promise<boolean> => {
+    const unlocked = await verifyMemoryGate(id, storyId, String(answer));
+    if (!unlocked) return false;
+    setMemory((prev) => prev ? { ...prev, stories: mergeUnlockedStories(prev.stories, unlocked) } : prev);
+    return true;
+  }, [id]);
 
   const handleQuestionUnlock = useCallback(() => {
     if (sortedMemory && currentIndex < sortedMemory.stories.length - 1) {
@@ -419,7 +429,7 @@ export default function MemoryViewerPage({ params }: PageProps) {
         >
           {isPasswordLocked && currentStory?.type === 'password' ? (
             <PasswordGate
-              correctPassword={currentStory.content.password}
+              onVerify={(pin) => verifyGate(currentStory.id, pin)}
               title={currentStory.title}
               onUnlock={handlePasswordUnlock}
               themeColors={themeColors}
@@ -430,6 +440,7 @@ export default function MemoryViewerPage({ params }: PageProps) {
               story={currentStory}
               themeColors={themeColors}
               isRevealed={revealedStories.has(currentStory.id)}
+              onVerifyGate={(index) => verifyGate(currentStory.id, index)}
               onReveal={currentStory.type === 'question' ? handleQuestionUnlock : () => setRevealedStories(prev => new Set(prev).add(currentStory.id))}
             />
           ) : null}

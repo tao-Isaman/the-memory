@@ -14,6 +14,9 @@ import SlideshowViewer from './SlideshowViewer';
 
 interface StoryViewerProps {
   story: MemoryStory;
+  /** Server-side gate verify for a 'question' story (C3/H4). When set, the
+   *  answer index is checked on the server, not compared in the browser. */
+  onVerifyGate?: (index: number) => Promise<boolean>;
   themeColors?: ThemeColors;
   isRevealed?: boolean;
   onReveal?: () => void;
@@ -26,7 +29,7 @@ const defaultColors: ThemeColors = {
   background: '#FFF0F5',
 };
 
-function StoryViewer({ story, themeColors = defaultColors, isRevealed, onReveal }: StoryViewerProps) {
+function StoryViewer({ story, themeColors = defaultColors, isRevealed, onReveal, onVerifyGate }: StoryViewerProps) {
   const t = useTranslations('viewer');
 
   const TitleHeader = ({ title }: { title?: string }) => (
@@ -128,6 +131,7 @@ function StoryViewer({ story, themeColors = defaultColors, isRevealed, onReveal 
           question={story.content.question}
           choices={story.content.choices}
           correctIndex={story.content.correctIndex}
+          onVerify={onVerifyGate}
           title={story.title}
           onUnlock={() => onReveal?.()}
           themeColors={themeColors}
