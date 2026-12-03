@@ -103,7 +103,7 @@ export default function GiftGame() {
 
   return (
     <div
-      className="fixed inset-0 overflow-hidden bg-cover bg-center text-white select-none [text-shadow:0_1px_4px_rgba(74,25,66,0.8)]"
+      className="fixed inset-0 overflow-hidden bg-cover bg-center text-white select-none [text-shadow:0_1px_2px_rgba(74,25,66,0.95),0_0_12px_rgba(74,25,66,0.8)]"
       style={{
         touchAction: scene === 'code' ? 'none' : 'auto',
         // Festive background by date; the gradient stays underneath as the fallback while/if the image is missing.

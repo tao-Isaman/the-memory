@@ -125,7 +125,7 @@ export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) 
       </div>
 
       {/* Slots */}
-      <div className={`flex gap-2 rounded-2xl bg-white/35 p-2 shadow-[0_0_32px_14px_rgba(255,255,255,0.75)] ${shake ? 'gift-shake' : ''}`}>
+      <div className={`flex gap-2 rounded-2xl bg-white/60 p-2 shadow-[0_0_36px_18px_rgba(255,255,255,0.85)] ${shake ? 'gift-shake' : ''}`}>
         {slots.map((s, i) => (
           <div
             key={i}
