@@ -9,7 +9,11 @@ import { HelpCircle, Check } from 'lucide-react';
 interface QuestionGateProps {
     question: string;
     choices: string[];
-    correctIndex: number;
+    /** Client-side compare (demo only). Prefer onVerify for real memories. */
+    correctIndex?: number;
+    /** Server-side verify (C3/H4): returns true if the chosen index is correct.
+     *  When provided, the answer is never compared in the browser. */
+    onVerify?: (index: number) => Promise<boolean>;
     title?: string;
     onUnlock: () => void;
     themeColors?: ThemeColors;
@@ -26,6 +30,7 @@ const QuestionGate = memo(function QuestionGate({
     question,
     choices,
     correctIndex,
+    onVerify,
     title,
     onUnlock,
     themeColors = defaultColors,
@@ -34,16 +39,19 @@ const QuestionGate = memo(function QuestionGate({
     const [error, setError] = useState(false);
     const [shake, setShake] = useState(false);
     const [isCorrect, setIsCorrect] = useState(false);
+    const [correctChoice, setCorrectChoice] = useState<number | null>(null);
 
-    const handleChoiceClick = useCallback((e: React.MouseEvent, index: number) => {
+    const handleChoiceClick = useCallback(async (e: React.MouseEvent, index: number) => {
         e.preventDefault();
         e.stopPropagation();
 
         // If already answered correctly, ignore click
         if (isCorrect) return;
 
-        if (index === correctIndex) {
+        const ok = onVerify ? await onVerify(index) : index === correctIndex;
+        if (ok) {
             // Correct answer - show green mark then proceed
+            setCorrectChoice(index);
             setIsCorrect(true);
             setError(false);
             setTimeout(() => {
@@ -59,7 +67,7 @@ const QuestionGate = memo(function QuestionGate({
                 setShake(false);
             }, 600);
         }
-    }, [correctIndex, onUnlock, isCorrect]);
+    }, [correctIndex, onVerify, onUnlock, isCorrect]);
 
     return (
         <div className="flex flex-col items-center justify-center min-h-[400px] animate-fade-in-up">
@@ -85,7 +93,7 @@ const QuestionGate = memo(function QuestionGate({
 
                     <div className="space-y-3">
                         {choices.map((choice, index) => {
-                            const isCorrectChoice = isCorrect && index === correctIndex;
+                            const isCorrectChoice = isCorrect && index === correctChoice;
 
                             return (
                                 <div

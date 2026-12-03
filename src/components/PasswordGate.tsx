@@ -6,7 +6,11 @@ import { ThemeColors } from '@/lib/themes';
 import Mascot from './Mascot';
 
 interface PasswordGateProps {
-  correctPassword: string;
+  /** Client-side compare (demo only). Prefer onVerify for real memories. */
+  correctPassword?: string;
+  /** Server-side verify (C3/H4): returns true if the PIN is correct. When
+   *  provided, the PIN is never compared in the browser. */
+  onVerify?: (pin: string) => Promise<boolean>;
   title?: string;
   onUnlock: () => void;
   themeColors?: ThemeColors;
@@ -19,7 +23,7 @@ const defaultColors: ThemeColors = {
   background: '#FFF0F5',
 };
 
-const PasswordGate = memo(function PasswordGate({ correctPassword, title, onUnlock, themeColors = defaultColors }: PasswordGateProps) {
+const PasswordGate = memo(function PasswordGate({ correctPassword, onVerify, title, onUnlock, themeColors = defaultColors }: PasswordGateProps) {
   const t = useTranslations('viewer');
   const [pin, setPin] = useState(['', '', '', '', '', '']);
   const [error, setError] = useState(false);
@@ -84,8 +88,9 @@ const PasswordGate = memo(function PasswordGate({ correctPassword, title, onUnlo
     }
   };
 
-  const checkPin = (enteredPin: string) => {
-    if (enteredPin === correctPassword) {
+  const checkPin = async (enteredPin: string) => {
+    const ok = onVerify ? await onVerify(enteredPin) : enteredPin === correctPassword;
+    if (ok) {
       onUnlock();
     } else {
       setError(true);
