@@ -1015,6 +1015,14 @@ export interface Database {
           is_profile_complete: boolean
         }[]
       }
+      get_shared_memory: {
+        Args: { p_id: string }
+        Returns: Json
+      }
+      verify_memory_gate: {
+        Args: { p_memory_id: string; p_story_id: string; p_answer: string }
+        Returns: Json
+      }
       get_universe_feed: {
         Args: {
           p_seed: string
