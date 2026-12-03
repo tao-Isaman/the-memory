@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { GIFT_IMAGES } from '@/lib/gift/assets';
 import GiftSprite from './GiftSprite';
+import GiftGlow from './GiftGlow';
 
 // Scene 2: drag digit tiles into six slots to enter today's date code.
 // Drag uses Pointer Events + setPointerCapture, so one code path handles touch,
@@ -106,24 +107,25 @@ export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) 
 
       {/* น้องปู: idle (animated WebP) → box-shake sprite once on a wrong code → idle */}
       <div className="relative aspect-square w-[min(88vw,40vh)] max-w-full" data-testid="gift-code-mascot" data-state={boxShakeRun ? 'shake' : 'idle'}>
+        <GiftGlow />
         {boxShakeRun ? (
           <GiftSprite
             key={boxShakeRun}
             asset={GIFT_IMAGES.boxShake}
             onDone={backToIdle}
             label="น้องปูสั่น รหัสไม่ถูก"
-            className="h-full w-full drop-shadow-2xl"
+            className="relative h-full w-full drop-shadow-2xl"
           />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={GIFT_IMAGES.boxClosed.file} alt="น้องปู" className="h-full w-full object-contain drop-shadow-2xl" />
+          <img src={GIFT_IMAGES.boxClosed.file} alt="น้องปู" className="relative h-full w-full object-contain drop-shadow-2xl" />
         )}
         {/* Preload the sheet so the first miss has no blank frame. */}
         <link rel="preload" as="image" href={GIFT_IMAGES.boxShake.file} />
       </div>
 
       {/* Slots */}
-      <div className={`flex gap-2 ${shake ? 'gift-shake' : ''}`}>
+      <div className={`flex gap-2 rounded-2xl bg-white/60 p-2 shadow-[0_0_36px_18px_rgba(255,255,255,0.85)] ${shake ? 'gift-shake' : ''}`}>
         {slots.map((s, i) => (
           <div
             key={i}
@@ -132,7 +134,7 @@ export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) 
             }}
             onClick={() => s && clearSlot(i)}
             className={`flex h-14 w-11 items-center justify-center rounded-xl border-2 text-2xl font-bold transition-colors ${
-              s ? 'border-amber-300 bg-white text-[#4A1942]' : 'border-dashed border-white/40 bg-white/10 text-white/30'
+              s ? 'border-amber-300 bg-white text-[#4A1942]' : 'border-dashed border-[#c98bb9] bg-white/70 text-[#c98bb9]'
             }`}
           >
             {s ?? '•'}

@@ -35,11 +35,17 @@ export const GIFT_IMAGES = {
   boxClosed: { file: '/gift/nongpu-idle.webp', w: 512, h: 512, frames: 1, fps: 8, desc: 'มาสคอตน้องปู (กล่องของขวัญกระดึ๊บ) idle — animated WebP โปร่งใส ใช้ intro + ก่อนแกะ' },
   boxShake: { file: '/gift/box-shake.webp', w: 512, h: 512, frames: 10, fps: 8, desc: 'น้องปูสั่น/หน้าหยี 10 เฟรม (art น้องหลิว 2026-12-01, sprite แนวนอนโปร่งใส) — เล่นตอนใส่รหัสผิด' },
   ribbon: { file: '/gift/ribbon.webp', w: 512, h: 512, frames: 7, desc: 'น้องปูคลายโบว์ 7 เฟรม (art น้องหลิว 2026-12-02, sprite แนวนอนโปร่งใส รวมตัวกล่องแล้ว) — ฉากแกะ: แตะ 1 ครั้ง = เลื่อน 1 เฟรม' },
-  wrap: { file: '/gift/wrap.svg', w: 512, h: 512, frames: 1, desc: 'กระดาษห่อ (ลายเทศกาล) — ปลิวออกตอนแกะเสร็จ' },
+  wrap: { file: '/gift/wrap.svg', w: 512, h: 512, frames: 1, desc: '(เลิกใช้) ตอนนี้ "wrap" = พลุกระดาษ ดู GIFT_CONFETTI' },
   boxOpen: { file: '/gift/box-open.svg', w: 512, h: 512, frames: 1, fps: 12, desc: 'กล่องเปิด/ฝาเด้ง 4–6 เฟรม — ฉากเซอร์ไพรส์' },
   sparkle: { file: '/gift/sparkle.svg', w: 128, h: 128, frames: 1, fps: 12, desc: 'ประกายดาว 4 เฟรม — เอฟเฟกต์ตอนเปิด' },
 } as const satisfies Record<string, GiftImageAsset>;
 export type GiftImageKey = keyof typeof GIFT_IMAGES;
+
+// "wrap" = พลุกระดาษ (paper confetti, boss 2026-12-03): single still pieces by
+// น้องหลิว (128×128 transparent). GiftConfetti animates them — add/remove files here.
+export const GIFT_CONFETTI: GiftImageAsset[] = Array.from({ length: 6 }, (_, i) => ({
+  file: `/gift/confetti-${i + 1}.png`, w: 128, h: 128, frames: 1, desc: 'ชิ้นกระดาษพลุ (ภาพนิ่ง ชิ้นเดียว) — โค้ดทำให้ปลิว/หมุน/พลิก',
+}));
 
 // Full-screen portrait backgrounds, switched by date like the snow/fireworks.
 export const GIFT_BACKGROUNDS = {
