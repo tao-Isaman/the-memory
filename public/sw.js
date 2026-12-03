@@ -3,7 +3,7 @@
 // navigations ONLY. It deliberately does NOT cache API/auth/dynamic responses
 // (Supabase, Stripe, etc.) to avoid serving stale or sensitive data.
 
-const CACHE = 'thememory-shell-v1';
+const CACHE = 'thememory-shell-v2';
 const OFFLINE_URL = '/offline.html';
 
 self.addEventListener('install', (event) => {

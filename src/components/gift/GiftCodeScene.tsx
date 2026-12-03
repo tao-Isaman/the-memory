@@ -1,6 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { GIFT_IMAGES } from '@/lib/gift/assets';
+import GiftSprite from './GiftSprite';
 
 // Scene 2: drag digit tiles into six slots to enter today's date code.
 // Drag uses Pointer Events + setPointerCapture, so one code path handles touch,
@@ -22,6 +24,9 @@ export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) 
   const [slots, setSlots] = useState<(string | null)[]>(() => Array(6).fill(null));
   const [drag, setDrag] = useState<{ digit: string; x: number; y: number } | null>(null);
   const [shake, setShake] = useState(false);
+  // น้องปู box-shake sprite: >0 = playing run #n (new key replays it), 0 = idle.
+  const [boxShakeRun, setBoxShakeRun] = useState(0);
+  const backToIdle = useCallback(() => setBoxShakeRun(0), []);
   const [hintLevel, setHintLevel] = useState(0); // 0 base, 1 after a miss, 2 full
   const attemptsRef = useRef(0);
   const solvedRef = useRef(false);
@@ -77,6 +82,7 @@ export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) 
     const attempt = (attemptsRef.current += 1);
     onWrong(attempt);
     setShake(true);
+    setBoxShakeRun(attempt);
     setHintLevel(attempt >= 3 ? 2 : 1);
     const t1 = setTimeout(() => setShake(false), 500);
     const t2 = setTimeout(() => setSlots(Array(6).fill(null)), 650);
@@ -96,6 +102,24 @@ export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) 
         <p className="mt-1 text-sm text-white/70">คำใบ้: <b>วันที่วันนี้</b></p>
         {hintLevel >= 1 && <p className="mt-1 text-sm text-amber-300">รูปแบบ วว/ดด/ปป (ปี พ.ศ. 2 หลัก)</p>}
         {hintLevel >= 2 && <p className="mt-1 text-base font-bold text-amber-300">เฉลย: {hint}</p>}
+      </div>
+
+      {/* น้องปู: idle (animated WebP) → box-shake sprite once on a wrong code → idle */}
+      <div className="relative aspect-square w-[min(88vw,40vh)] max-w-full" data-testid="gift-code-mascot" data-state={boxShakeRun ? 'shake' : 'idle'}>
+        {boxShakeRun ? (
+          <GiftSprite
+            key={boxShakeRun}
+            asset={GIFT_IMAGES.boxShake}
+            onDone={backToIdle}
+            label="น้องปูสั่น รหัสไม่ถูก"
+            className="h-full w-full drop-shadow-2xl"
+          />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={GIFT_IMAGES.boxClosed.file} alt="น้องปู" className="h-full w-full object-contain drop-shadow-2xl" />
+        )}
+        {/* Preload the sheet so the first miss has no blank frame. */}
+        <link rel="preload" as="image" href={GIFT_IMAGES.boxShake.file} />
       </div>
 
       {/* Slots */}
@@ -146,7 +170,7 @@ export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) 
         </div>
       )}
 
-      <style>{`@keyframes giftShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(7px)}}.gift-shake{animation:giftShake .5s}`}</style>
+      <style>{`@keyframes giftShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(7px)}}.gift-shake{animation:giftShake .5s}@media (prefers-reduced-motion: reduce){.gift-shake{animation:none}}`}</style>
     </div>
   );
 }
