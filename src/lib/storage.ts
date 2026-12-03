@@ -105,7 +105,11 @@ export async function saveMemory(
       locale,
       created_at: memory.createdAt,
       updated_at: now,
-      status: memory.status || 'pending',
+      // `status` (and paid_at / stripe_*) is NOT written here: it is a
+      // payment-controlled column, set only by the server (Stripe webhook /
+      // verify / reconcile) and pinned for client writers by the DB trigger
+      // trg_memories_guard_payment_columns (migration 041, finding C1). A new
+      // row defaults to 'pending'.
     }, {
       onConflict: 'id',
     });
