@@ -5,8 +5,9 @@ import { useSearchParams } from 'next/navigation';
 import { useRouter } from '@/i18n/navigation';
 import { trackEvent } from '@/lib/analytics';
 import { todayCode, todayCodeHint, effectForDate } from '@/lib/gift/date';
-import { GIFT_IMAGES, GIFT_AUDIO, GIFT_BACKGROUNDS } from '@/lib/gift/assets';
+import { GIFT_IMAGES, GIFT_AUDIO, GIFT_BACKGROUNDS, GIFT_CONFETTI } from '@/lib/gift/assets';
 import GiftGlow from './GiftGlow';
+import GiftConfetti from './GiftConfetti';
 import { spriteFrameStyle } from '@/lib/gift/sprite';
 import { setGiftCtx, giftCreateUrl } from '@/lib/gift/funnel';
 import GiftCodeScene from './GiftCodeScene';
@@ -48,7 +49,7 @@ export default function GiftGame() {
       const n = t + 1;
       if (n >= UNWRAP_TAPS) {
         trackEvent('gift_unwrap_done', { src });
-        setTimeout(() => go('code'), 900);
+        setTimeout(() => go('code'), 1400);
       }
       return n;
     });
@@ -110,6 +111,9 @@ export default function GiftGame() {
         backgroundImage: `url(${(effect === 'fireworks' ? GIFT_BACKGROUNDS.newyear : GIFT_BACKGROUNDS.christmas).file}), linear-gradient(to bottom, #1a1140, #2a1a4a, #0b1230)`,
       }}
     >
+      {/* Paper-confetti burst once the bow is fully undone (lives on into the code scene). */}
+      {taps >= UNWRAP_TAPS && <GiftConfetti />}
+
       {/* Reveal background effect */}
       {scene === 'reveal' && <GiftEffects kind={effect} />}
 
@@ -152,6 +156,7 @@ export default function GiftGame() {
               className="relative aspect-square w-[min(92vw,62vh)] max-w-full active:scale-95"
             >
               <GiftGlow />
+              {GIFT_CONFETTI.map((c) => <link key={c.file} rel="preload" as="image" href={c.file} />)}
               {/* น้องปูคลายโบว์: ribbon sprite strip, frame = number of taps so far */}
               <div
                 role="img"
