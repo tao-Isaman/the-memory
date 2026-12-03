@@ -5,7 +5,8 @@ import { useSearchParams } from 'next/navigation';
 import { useRouter } from '@/i18n/navigation';
 import { trackEvent } from '@/lib/analytics';
 import { todayCode, todayCodeHint, effectForDate } from '@/lib/gift/date';
-import { GIFT_IMAGES, GIFT_AUDIO } from '@/lib/gift/assets';
+import { GIFT_IMAGES, GIFT_AUDIO, GIFT_BACKGROUNDS } from '@/lib/gift/assets';
+import GiftGlow from './GiftGlow';
 import { spriteFrameStyle } from '@/lib/gift/sprite';
 import { setGiftCtx, giftCreateUrl } from '@/lib/gift/funnel';
 import GiftCodeScene from './GiftCodeScene';
@@ -102,8 +103,12 @@ export default function GiftGame() {
 
   return (
     <div
-      className="fixed inset-0 overflow-hidden bg-gradient-to-b from-[#1a1140] via-[#2a1a4a] to-[#0b1230] text-white select-none"
-      style={{ touchAction: scene === 'code' ? 'none' : 'auto' }}
+      className="fixed inset-0 overflow-hidden bg-cover bg-center text-white select-none [text-shadow:0_1px_4px_rgba(74,25,66,0.8)]"
+      style={{
+        touchAction: scene === 'code' ? 'none' : 'auto',
+        // Festive background by date; the gradient stays underneath as the fallback while/if the image is missing.
+        backgroundImage: `url(${(effect === 'fireworks' ? GIFT_BACKGROUNDS.newyear : GIFT_BACKGROUNDS.christmas).file}), linear-gradient(to bottom, #1a1140, #2a1a4a, #0b1230)`,
+      }}
     >
       {/* Reveal background effect */}
       {scene === 'reveal' && <GiftEffects kind={effect} />}
@@ -112,8 +117,11 @@ export default function GiftGame() {
         {/* ---------- INTRO ---------- */}
         {scene === 'intro' && (
           <div className="flex h-full flex-col items-center justify-center gap-5 px-6 text-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={GIFT_IMAGES.boxClosed.file} alt="กล่องของขวัญ" width={512} height={512} className="aspect-square w-[min(88vw,46vh)] max-w-full object-contain drop-shadow-2xl" />
+            <div className="relative aspect-square w-[min(88vw,46vh)] max-w-full">
+              <GiftGlow />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={GIFT_IMAGES.boxClosed.file} alt="กล่องของขวัญ" width={512} height={512} className="relative h-full w-full object-contain drop-shadow-2xl" />
+            </div>
             <h1 className="text-2xl font-bold">ข้างในมีของขวัญ<br />ถึงคนที่คุณคิดถึง… 🎁</h1>
             <p className="text-white/70">ใส่ชื่อคนคนนั้น แล้วเปิดกล่องไปด้วยกัน</p>
             <input
@@ -143,6 +151,7 @@ export default function GiftGame() {
               aria-label="แตะเพื่อแกะกล่อง"
               className="relative aspect-square w-[min(92vw,62vh)] max-w-full active:scale-95"
             >
+              <GiftGlow />
               {/* น้องปูคลายโบว์: ribbon sprite strip, frame = number of taps so far */}
               <div
                 role="img"
