@@ -34,7 +34,12 @@ as $$
 declare
   jwt_role text := coalesce(
     current_setting('request.jwt.claims', true)::jsonb ->> 'role', '');
-  is_service boolean := (jwt_role = 'service_role') or (current_user = 'service_role');
+  -- Privileged = the service_role JWT (PostgREST sets request.jwt.claims.role),
+  -- OR a direct DB session with no JWT (dashboard SQL / admin) running as an
+  -- admin role. A PostgREST request ALWAYS carries a JWT role, so an
+  -- authenticated/anon user (jwt_role <> '') can never reach this branch.
+  is_service boolean := (jwt_role = 'service_role')
+    or (jwt_role = '' and current_user in ('service_role', 'postgres', 'supabase_admin'));
 begin
   if is_service then
     return new;  -- server (Stripe webhook / verify / reconcile) may set these
