@@ -11,7 +11,7 @@
 //
 // `frames` is for sprite-sheet animation: a horizontal strip of N frames at
 // `w`×`h` each (1 = a single static image), played by `GiftSprite`
-// (src/components/gift/GiftSprite.tsx) at `fps` — currently boxShake.
+// (src/components/gift/GiftSprite.tsx) at `fps` — currently boxShake. `ribbon` is stepped by taps (GiftGame).
 
 export interface GiftImageAsset {
   /** Public path, served from `public/`. */
@@ -34,7 +34,7 @@ export const GIFT_IMAGES = {
   // WebP เล่นเองใน <img> จึง frames:1. มี APNG สำรองที่ /gift/nongpu-idle.png (เฟรมแยกอยู่ใน intern drive ถ้าอยากทำ CSS sprite).
   boxClosed: { file: '/gift/nongpu-idle.webp', w: 512, h: 512, frames: 1, fps: 8, desc: 'มาสคอตน้องปู (กล่องของขวัญกระดึ๊บ) idle — animated WebP โปร่งใส ใช้ intro + ก่อนแกะ' },
   boxShake: { file: '/gift/box-shake.webp', w: 512, h: 512, frames: 10, fps: 8, desc: 'น้องปูสั่น/หน้าหยี 10 เฟรม (art น้องหลิว 2026-12-01, sprite แนวนอนโปร่งใส) — เล่นตอนใส่รหัสผิด' },
-  ribbon: { file: '/gift/ribbon.svg', w: 512, h: 512, frames: 1, desc: 'ริบบิ้น/โบว์ — sprite 4–6 เฟรม คลายโบว์ (แตะ 1 ครั้ง = เลื่อน 1 เฟรม)' },
+  ribbon: { file: '/gift/ribbon.webp', w: 512, h: 512, frames: 7, desc: 'น้องปูคลายโบว์ 7 เฟรม (art น้องหลิว 2026-12-02, sprite แนวนอนโปร่งใส รวมตัวกล่องแล้ว) — ฉากแกะ: แตะ 1 ครั้ง = เลื่อน 1 เฟรม' },
   wrap: { file: '/gift/wrap.svg', w: 512, h: 512, frames: 1, desc: 'กระดาษห่อ (ลายเทศกาล) — ปลิวออกตอนแกะเสร็จ' },
   boxOpen: { file: '/gift/box-open.svg', w: 512, h: 512, frames: 1, fps: 12, desc: 'กล่องเปิด/ฝาเด้ง 4–6 เฟรม — ฉากเซอร์ไพรส์' },
   sparkle: { file: '/gift/sparkle.svg', w: 128, h: 128, frames: 1, fps: 12, desc: 'ประกายดาว 4 เฟรม — เอฟเฟกต์ตอนเปิด' },

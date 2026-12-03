@@ -6,13 +6,15 @@ import { useRouter } from '@/i18n/navigation';
 import { trackEvent } from '@/lib/analytics';
 import { todayCode, todayCodeHint, effectForDate } from '@/lib/gift/date';
 import { GIFT_IMAGES, GIFT_AUDIO } from '@/lib/gift/assets';
+import { spriteFrameStyle } from '@/lib/gift/sprite';
 import { setGiftCtx, giftCreateUrl } from '@/lib/gift/funnel';
 import GiftCodeScene from './GiftCodeScene';
 import GiftEffects from './GiftEffects';
 
 type Scene = 'intro' | 'unwrap' | 'code' | 'reveal';
 
-const UNWRAP_TAPS = 4;
+// One tap = one ribbon frame: frame 0 is the tied bow, the last frame is fully loosened.
+const UNWRAP_TAPS = Math.max(1, GIFT_IMAGES.ribbon.frames - 1);
 const DEFAULT_NAME = 'คนพิเศษ';
 
 export default function GiftGame() {
@@ -141,15 +143,12 @@ export default function GiftGame() {
               aria-label="แตะเพื่อแกะกล่อง"
               className="relative aspect-square w-[min(92vw,62vh)] max-w-full active:scale-95"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={GIFT_IMAGES.boxClosed.file} alt="กล่อง" className="absolute inset-0 h-full w-full object-contain" />
-              {/* Ribbon loosens with each tap */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={GIFT_IMAGES.ribbon.file}
-                alt=""
-                className="absolute inset-0 h-full w-full object-contain transition-all duration-300"
-                style={{ opacity: 1 - taps / UNWRAP_TAPS, transform: `rotate(${taps * 12}deg) scale(${1 + taps * 0.05})` }}
+              {/* น้องปูคลายโบว์: ribbon sprite strip, frame = number of taps so far */}
+              <div
+                role="img"
+                aria-label="กล่องของขวัญผูกโบว์"
+                className="absolute inset-0 h-full w-full bg-no-repeat"
+                style={{ backgroundImage: `url(${GIFT_IMAGES.ribbon.file})`, ...spriteFrameStyle(GIFT_IMAGES.ribbon, taps) }}
               />
             </button>
             <div className="flex gap-2">
