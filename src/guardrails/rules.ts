@@ -78,8 +78,19 @@ export function browserBundle(files: Files): Failure[] {
 }
 
 const PAID_WRITERS = new Set(["src/app/api/webhook/stripe/route.ts", "src/app/api/payment/verify/route.ts", "src/app/api/cron/reconcile-payments/route.ts"]);
+// Server routes (service role) allowed to write ANY payment-controlled memories
+// column: the paid writers plus checkout, which stores the Stripe session id on
+// the pending memory. Everyone else is a client writer; the DB trigger
+// trg_memories_guard_payment_columns (migration 041) pins these columns for them.
+const MEMORY_PAYMENT_WRITERS = new Set([...PAID_WRITERS, "src/app/api/checkout/route.ts"]);
+// A write to memories (. from('memories') … .upsert/insert/update) and a
+// payment-controlled column set in code. `status:` is matched only with a quoted
+// memory-status value so numeric HTTP `status: 400` is never a hit.
+const WRITES_MEMORIES = /\.from\(\s*["']memories["']\s*\)/;
+const PAYMENT_COL = /\b(paid_at|stripe_checkout_session_id|stripe_payment_intent_id)\s*:|\bstatus\s*:\s*["'](pending|active|failed)["']/g;
 
-/** R4: a memory becomes "active" (paid) only where Stripe's word is checked. */
+/** R4: a memory's payment columns (status/paid_at/stripe_*) are set only on the
+ *  server, after Stripe's word is checked — never from a client writer. */
 export function paidOnlyFromStripe(files: Files): Failure[] {
   const out: Failure[] = [];
   for (const [path, text] of files) {
@@ -87,6 +98,12 @@ export function paidOnlyFromStripe(files: Files): Failure[] {
     for (const m of text.matchAll(/status\s*:\s*["']active["']/g)) out.push({ rule: "R4 paid", where: `${path}:${lineOf(text, m.index!)}`,
       problem: "sets a memory to active outside the payment path",
       fix: "a memory goes active only in the Stripe webhook, /api/payment/verify or the reconcile cron, after Stripe confirms payment" });
+    // C1 hardening: no client writer may touch any payment-controlled column of
+    // memories (not just the literal 'active'). Server payment writers are exempt.
+    if (MEMORY_PAYMENT_WRITERS.has(path) || !WRITES_MEMORIES.test(text)) continue;
+    for (const m of text.matchAll(PAYMENT_COL)) out.push({ rule: "R4 paid-cols", where: `${path}:${lineOf(text, m.index!)}`,
+      problem: `writes a payment-controlled memories column (${(m[1] || "status").replace(/\s*:.*/, "")}) outside the server payment path`,
+      fix: "status/paid_at/stripe_* on memories are server-only; the DB trigger from migration 041 ignores client writes, so drop the field" });
   }
   return out;
 }

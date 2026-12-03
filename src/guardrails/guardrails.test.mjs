@@ -34,6 +34,19 @@ test("R4 fires when a memory is set active outside the payment path", () => {
   assert.deepEqual(f.map((x) => x.where), ["src/app/api/memory/x/route.ts:1"]);
 });
 
+test("R4 flags a client writer setting any payment column on memories, but not server payment writers or numeric HTTP status", () => {
+  const f = RULES.paidOnlyFromStripe(fx({
+    // client writer touching payment columns on memories -> flagged (status:'pending', paid_at, stripe_*)
+    "src/lib/storage.ts": "supabase.from('memories').upsert({ title, status: 'pending', paid_at: now, stripe_checkout_session_id: s })",
+    // checkout is an allowed server payment writer -> NOT flagged
+    "src/app/api/checkout/route.ts": "supabase.from('memories').update({ stripe_checkout_session_id: session.id })",
+    // numeric HTTP status in a memories-writing file -> NOT a hit (not a quoted memory status)
+    "src/app/api/memory/reaction/route.ts": "await supabase.from('memories').update({ x: 1 }); return NextResponse.json({}, { status: 400 });",
+  }));
+  assert.deepEqual(f.map((x) => `${x.rule} ${x.where}`),
+    ["R4 paid-cols src/lib/storage.ts:1", "R4 paid-cols src/lib/storage.ts:1", "R4 paid-cols src/lib/storage.ts:1"]);
+});
+
 test("R5 fires for a committed credential and never prints it", () => {
   const fake = "sk_live_" + "A1b2C3d4E5f6G7h8I9j0";
   const f = RULES.noSecrets(fx({ "src/lib/pay.ts": `const key = "${fake}";` }));
