@@ -201,7 +201,7 @@ export default function GiftGame() {
             <div className="w-full rounded-3xl bg-[#2a1140]/55 px-5 py-4 backdrop-blur-sm">
               <p className="text-sm text-white/90">ของขวัญนี้ถึง</p>
               <h1 className="text-3xl font-extrabold text-amber-300">ถึง {name} 💛</h1>
-              <p className="text-white/95">มีคนคิดถึงคุณอยู่นะ… สุขสันต์เทศกาลแห่งความสุข 🎄</p>
+              <p className="text-white/95">มีคนคิดถึงคุณอยู่นะ… {effect === 'fireworks' ? 'สวัสดีปีใหม่ 🎆' : 'สุขสันต์เทศกาลแห่งความสุข 🎄'}</p>
             </div>
             <div className="mt-2 w-full">
               <button type="button" onClick={goCreate} className="w-full rounded-full bg-gradient-to-r from-amber-400 to-rose-500 px-6 py-4 text-lg font-bold text-[#2a1140] shadow-lg active:scale-95">
