@@ -111,8 +111,8 @@ export default function GiftGame() {
         backgroundImage: `url(${(effect === 'fireworks' ? GIFT_BACKGROUNDS.newyear : GIFT_BACKGROUNDS.christmas).file}), linear-gradient(to bottom, #1a1140, #2a1a4a, #0b1230)`,
       }}
     >
-      {/* Paper-confetti burst once the bow is fully undone (lives on into the code scene). */}
-      {taps >= UNWRAP_TAPS && <GiftConfetti />}
+      {/* Paper confetti drifting in the background on every scene (behind the UI, z-0). */}
+      <GiftConfetti />
 
       {/* Reveal background effect */}
       {scene === 'reveal' && <GiftEffects kind={effect} />}
