@@ -7,6 +7,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import "../globals.css";
 import FloatingHearts from "@/components/FloatingHearts";
 import ClientProviders from "@/components/ClientProviders";
+import UtmCapture from "@/components/UtmCapture";
 import { Analytics } from "@vercel/analytics/next";
 import { routing, type Locale } from "@/i18n/routing";
 import { SITE_URL } from "@/lib/site-url";
@@ -192,6 +193,7 @@ export default async function LocaleLayout({
       >
         <NextIntlClientProvider>
           <ClientProviders>
+            <UtmCapture />
             <FloatingHearts />
             {children}
           </ClientProviders>

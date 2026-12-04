@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { stripe } from '@/lib/stripe';
 import { getSupabaseServiceClient, requireUser } from '@/lib/supabase-server';
 import { isEligibleForReferralDiscount } from '@/lib/referral';
+import { sanitizeUtm } from '@/lib/utm';
 import {
   normalizeLocale,
   paymentMethodsFor,
@@ -17,8 +18,11 @@ export async function POST(request: NextRequest) {
   const userId = auth.user.id;
 
   try {
-    const { memoryId, memoryTitle, locale: rawLocale } = await request.json();
+    const { memoryId, memoryTitle, locale: rawLocale, utm } = await request.json();
     const locale = normalizeLocale(rawLocale);
+    // First-touch UTM from the client (best-effort attribution); sanitized to the known
+    // keys before it rides along in the Stripe session metadata. Never required.
+    const utmParams = sanitizeUtm(utm);
 
     if (!memoryId) {
       return NextResponse.json(
@@ -89,6 +93,7 @@ export async function POST(request: NextRequest) {
         memory_title: memoryTitle || 'Memory',
         has_referral_discount: hasReferralDiscount ? 'true' : 'false',
         discount_amount: hasReferralDiscount ? discountAmount.toString() : '0',
+        ...utmParams,
       },
     };
 

@@ -6,6 +6,7 @@ import { CreditCard, Tag } from 'lucide-react';
 import HeartIcon from './HeartIcon';
 import { trackEvent } from '@/lib/analytics';
 import { authFetch } from '@/lib/auth-fetch';
+import { readStoredUtm } from '@/lib/utm';
 
 interface PaymentButtonProps {
   memoryId: string;
@@ -74,6 +75,8 @@ export default function PaymentButton({
           userId,
           // Drives PromptPay availability (Thailand-only) + Stripe's checkout UI language.
           locale,
+          // First-touch UTM (best-effort) for campaign attribution; empty if none.
+          utm: readStoredUtm(),
         }),
       });
 
