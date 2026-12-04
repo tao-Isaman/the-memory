@@ -24,13 +24,4 @@ create policy "Anyone can view stories of active memories or own memories"
       and (memories.status = 'active' or memories.user_id = auth.uid())
   ));
 
-drop policy if exists "Owner can view own nodes" on public.nodes;
-create policy "Anyone can view nodes of active memories or own memories"
-  on public.nodes for select
-  using (exists (
-    select 1 from public.memories
-    where memories.id = nodes.memory_id
-      and (memories.status = 'active' or memories.user_id = auth.uid())
-  ));
-
 commit;

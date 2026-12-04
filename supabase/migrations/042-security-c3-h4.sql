@@ -8,7 +8,7 @@
 --      browser; the gate only compared client-side.
 --
 -- Fix:
---   1. Close the public SELECT on memories/stories/nodes to OWNER ONLY. Link
+--   1. Close the public SELECT on memories/stories to OWNER ONLY. Link
 --      privacy no longer relies on the anon role reading active rows.
 --   2. A viewer reads ONE memory by exact id through get_shared_memory(), a
 --      SECURITY DEFINER RPC that:
@@ -52,16 +52,6 @@ create policy "Owner can view own stories"
   using (exists (
     select 1 from public.memories m
     where m.id = stories.memory_id and m.user_id = auth.uid()
-  ));
-
--- nodes (legacy table kept in sync, 002)
-drop policy if exists "Anyone can view nodes of active memories or own memories" on public.nodes;
-drop policy if exists "Anyone can view nodes" on public.nodes;
-create policy "Owner can view own nodes"
-  on public.nodes for select
-  using (exists (
-    select 1 from public.memories m
-    where m.id = nodes.memory_id and m.user_id = auth.uid()
   ));
 
 -- ---------------------------------------------------------------------------

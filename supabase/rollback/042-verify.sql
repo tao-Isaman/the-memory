@@ -1,11 +1,11 @@
 -- Post-apply verification for migration 042 (C3 + H4). Read-only. Run as the
 -- service role (dashboard SQL editor) AFTER applying 042.
 
--- 1. SELECT on memories/stories/nodes must be OWNER-ONLY now (no active-or-anon).
+-- 1. SELECT on memories/stories must be OWNER-ONLY now (no active-or-anon).
 select tablename, policyname, qual
 from pg_policies
 where schemaname = 'public'
-  and tablename in ('memories', 'stories', 'nodes')
+  and tablename in ('memories', 'stories')
   and cmd = 'SELECT'
 order by tablename;
 -- EXPECT: one SELECT policy per table, named "Owner can view own …", and its
