@@ -126,15 +126,18 @@ export default function GiftGame() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={GIFT_IMAGES.boxClosed.file} alt="กล่องของขวัญ" width={512} height={512} className="relative h-full w-full object-contain drop-shadow-2xl" />
             </div>
+            {/* Dark glass card keeps white text readable on the light, snowy backgrounds. */}
+            <div className="flex w-full flex-col items-center gap-3 rounded-3xl bg-[#2a1140]/55 px-5 py-4 backdrop-blur-sm">
             <h1 className="text-2xl font-bold">ข้างในมีของขวัญ<br />ถึงคนที่คุณคิดถึง… 🎁</h1>
-            <p className="text-white/70">ใส่ชื่อคนคนนั้น แล้วเปิดกล่องไปด้วยกัน</p>
+            <p className="text-white/90">ใส่ชื่อคนคนนั้น แล้วเปิดกล่องไปด้วยกัน</p>
             <input
               value={nameInput}
               onChange={(e) => setNameInput(e.target.value.slice(0, 20))}
               maxLength={20}
               placeholder="ชื่อคนที่คุณคิดถึง (ข้ามได้)"
-              className="w-full rounded-full border border-white/20 bg-white/10 px-5 py-3 text-center text-lg placeholder:text-white/40 focus:border-amber-300 focus:outline-none"
+              className="w-full rounded-full border border-white/30 bg-[#2a1140]/60 px-5 py-3 text-center text-lg text-white placeholder:text-white/60 focus:border-amber-300 focus:outline-none"
             />
+            </div>
             <button
               type="button"
               onClick={startGame}
@@ -184,17 +187,28 @@ export default function GiftGame() {
             <button type="button" onClick={toggleSound} aria-label={soundOn ? 'ปิดเสียงเพลง' : 'เปิดเสียงเพลง'} className="absolute right-4 top-4 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-lg backdrop-blur">
               {soundOn ? '🔊' : '🔇'}
             </button>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={GIFT_IMAGES.boxOpen.file} alt="กล่องเปิด" width={220} height={220} className="drop-shadow-2xl" />
-            <p className="text-sm text-white/70">ของขวัญนี้ถึง</p>
-            <h1 className="text-3xl font-extrabold text-amber-300">ถึง {name} 💛</h1>
-            <p className="text-white/80">มีคนคิดถึงคุณอยู่นะ… สุขสันต์เทศกาลแห่งความสุข 🎄</p>
+            {/* Opened box = น้องปู with the bow fully undone (last ribbon frame) until the
+                lid-open animation (G-02) is delivered; replaces the box-open.svg placeholder. */}
+            <div className="relative aspect-square w-[min(60vw,30vh)] max-w-full">
+              <GiftGlow />
+              <div
+                role="img"
+                aria-label="กล่องของขวัญเปิดแล้ว"
+                className="relative h-full w-full bg-no-repeat drop-shadow-2xl"
+                style={{ backgroundImage: `url(${GIFT_IMAGES.ribbon.file})`, ...spriteFrameStyle(GIFT_IMAGES.ribbon, GIFT_IMAGES.ribbon.frames - 1) }}
+              />
+            </div>
+            <div className="w-full rounded-3xl bg-[#2a1140]/55 px-5 py-4 backdrop-blur-sm">
+              <p className="text-sm text-white/90">ของขวัญนี้ถึง</p>
+              <h1 className="text-3xl font-extrabold text-amber-300">ถึง {name} 💛</h1>
+              <p className="text-white/95">มีคนคิดถึงคุณอยู่นะ… สุขสันต์เทศกาลแห่งความสุข 🎄</p>
+            </div>
             <div className="mt-2 w-full">
               <button type="button" onClick={goCreate} className="w-full rounded-full bg-gradient-to-r from-amber-400 to-rose-500 px-6 py-4 text-lg font-bold text-[#2a1140] shadow-lg active:scale-95">
-                ส่งให้ {name} จริงได้ใน 2 นาที ✨
+                สร้างของขวัญให้ {name} จริง ✨
               </button>
-              <p className="mt-1 text-xs text-white/60">สร้างและดูตัวอย่างฟรี</p>
-              <button type="button" onClick={shareGame} className="mt-3 w-full rounded-full border border-white/25 px-6 py-3 text-sm text-white/90 active:scale-95">
+              <p className="mt-2 inline-block rounded-full bg-[#2a1140]/55 px-3 py-0.5 text-xs text-white/95">สร้างและดูตัวอย่างฟรี</p>
+              <button type="button" onClick={shareGame} className="mt-3 w-full rounded-full border border-white/40 bg-[#2a1140]/45 px-6 py-3 text-sm text-white backdrop-blur-sm active:scale-95">
                 แชร์เกมนี้ให้เพื่อน 🔗
               </button>
             </div>
