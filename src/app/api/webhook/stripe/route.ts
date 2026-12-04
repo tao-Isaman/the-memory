@@ -3,6 +3,7 @@ import { stripe } from '@/lib/stripe';
 import { getSupabaseServiceClient } from '@/lib/supabase-server';
 import { getUserReferral, markReferralDiscountUsed, recordReferralConversion } from '@/lib/referral';
 import { addCredits } from '@/lib/credits';
+import { utmColsFromMetadata } from '@/lib/utm';
 import Stripe from 'stripe';
 
 export async function POST(request: NextRequest) {
@@ -127,6 +128,7 @@ async function activateMemory(
       status: 'active',
       stripe_payment_intent_id: paymentIntentId || null,
       paid_at: new Date().toISOString(),
+      ...utmColsFromMetadata(session.metadata),
     })
     .eq('id', memoryId);
 
@@ -201,6 +203,7 @@ async function activateMemoryByPaymentIntent(
       status: 'active',
       stripe_payment_intent_id: paymentIntentId,
       paid_at: new Date().toISOString(),
+      ...utmColsFromMetadata(session.metadata),
     })
     .eq('id', memoryId);
 

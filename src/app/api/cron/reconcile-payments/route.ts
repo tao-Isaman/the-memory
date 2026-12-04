@@ -6,6 +6,7 @@ import {
   markReferralDiscountUsed,
   recordReferralConversion,
 } from '@/lib/referral';
+import { utmColsFromMetadata } from '@/lib/utm';
 
 // Safety net for async (PromptPay) payments that paid on Stripe's side but never
 // got activated here — e.g. the success page never ran (Safari discarded the tab)
@@ -88,6 +89,7 @@ export async function GET(request: NextRequest) {
           status: 'active',
           stripe_payment_intent_id: paymentIntentId || null,
           paid_at: new Date().toISOString(),
+          ...utmColsFromMetadata(session.metadata),
         })
         .eq('id', m.id)
         .eq('status', 'pending')

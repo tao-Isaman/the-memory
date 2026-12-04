@@ -24,6 +24,10 @@ export interface Database {
           share_to_universe: boolean
           /** Creator's language. Reaction notifications to the owner are rendered in it. */
           locale: string
+          utm_source: string | null
+          utm_medium: string | null
+          utm_campaign: string | null
+          utm_content: string | null
         }
         Insert: {
           id?: string
@@ -38,6 +42,10 @@ export interface Database {
           theme?: string
           share_to_universe?: boolean
           locale?: string
+          utm_source?: string | null
+          utm_medium?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
         }
         Update: {
           id?: string
@@ -52,6 +60,10 @@ export interface Database {
           theme?: string
           share_to_universe?: boolean
           locale?: string
+          utm_source?: string | null
+          utm_medium?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
         }
         Relationships: []
       }
