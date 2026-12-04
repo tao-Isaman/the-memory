@@ -89,6 +89,7 @@ declare
   c_max_fail constant integer  := 5;
   c_lockout  constant interval := interval '15 minutes';
   v_headers  json;
+  v_xff      text;
   v_ip       text;
   v_att      public.memory_gate_attempts%rowtype;
 begin
@@ -106,11 +107,17 @@ begin
   -- Only password/question stories are real gates worth throttling. A non-gate story
   -- needs no verification and no counter.
   if gate.type in ('password', 'question') then
-    -- resolve the caller IP from the PostgREST request headers (set by the gateway)
+    -- Resolve the caller IP from the PostgREST request headers. Trust order:
+    --   1) cf-connecting-ip — set by the CDN, single-valued, NOT client-spoofable.
+    --   2) the LAST hop of x-forwarded-for — the value appended by the trusted gateway.
+    -- The FIRST/leftmost XFF hop is attacker-controlled (a client can send its own
+    -- X-Forwarded-For), so keying on it would let an attacker rotate it every request to
+    -- dodge the limit. Take the last comma-separated hop via reverse/split_part/reverse.
     v_headers := nullif(current_setting('request.headers', true), '')::json;
+    v_xff := v_headers ->> 'x-forwarded-for';
     v_ip := coalesce(
-      nullif(split_part(coalesce(v_headers ->> 'x-forwarded-for', ''), ',', 1), ''),
       nullif(v_headers ->> 'cf-connecting-ip', ''),
+      nullif(trim(reverse(split_part(reverse(coalesce(v_xff, '')), ',', 1))), ''),
       'unknown');
 
     select * into v_att from public.memory_gate_attempts
