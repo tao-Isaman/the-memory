@@ -59,6 +59,23 @@ export async function GET(request: NextRequest) {
       );
       if (session.payment_status !== 'paid') continue;
 
+      // H3: the row's stripe_checkout_session_id is (historically) client-writable, so a
+      // paid session id alone proves nothing — it could be someone else's paid session
+      // (readable pre-C3) pasted onto this pending row. Only activate when the session was
+      // actually issued FOR this memory and user. Checkout always stamps both
+      // (src/app/api/checkout/route.ts metadata). Mismatch/missing ⇒ skip + log.
+      if (
+        session.metadata?.memory_id !== m.id ||
+        (m.user_id != null && session.metadata?.user_id !== m.user_id)
+      ) {
+        errors.push(`${m.id}: session/row mismatch — not activated`);
+        console.warn(
+          `reconcile: skip ${m.id} — session ${m.stripe_checkout_session_id} metadata ` +
+            `memory_id=${session.metadata?.memory_id ?? 'null'} user_id=${session.metadata?.user_id ?? 'null'}`,
+        );
+        continue;
+      }
+
       const paymentIntentId =
         typeof session.payment_intent === 'string'
           ? session.payment_intent
