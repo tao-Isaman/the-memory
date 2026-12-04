@@ -151,7 +151,7 @@ export default function GiftGame() {
         {/* ---------- UNWRAP ---------- */}
         {scene === 'unwrap' && (
           <div className="flex h-full flex-col items-center justify-center gap-6 px-6 text-center">
-            <h2 className="text-xl font-semibold">แกะกล่องกันเถอะ! แตะที่กล่อง {UNWRAP_TAPS} ครั้ง</h2>
+            <h2 className="rounded-3xl bg-[#2a1140]/55 px-5 py-2 text-xl font-semibold backdrop-blur-sm">แกะกล่องกันเถอะ! แตะที่กล่อง {UNWRAP_TAPS} ครั้ง</h2>
             <button
               type="button"
               onClick={tapUnwrap}

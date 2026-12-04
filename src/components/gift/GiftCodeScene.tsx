@@ -98,9 +98,9 @@ export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) 
       className="flex h-full w-full flex-col items-center justify-between px-5 pt-6"
       style={{ touchAction: 'none', paddingBottom: 'calc(1.5rem + env(safe-area-inset-bottom))' }}
     >
-      <div className="text-center">
+      <div className="rounded-3xl bg-[#2a1140]/55 px-5 py-3 text-center backdrop-blur-sm">
         <h2 className="text-xl font-semibold text-white">ใส่รหัสปลดล็อกกล่อง 🔐</h2>
-        <p className="mt-1 text-sm text-white/70">คำใบ้: <b>วันที่วันนี้</b></p>
+        <p className="mt-1 text-sm text-white/90">คำใบ้: <b>วันที่วันนี้</b></p>
         {hintLevel >= 1 && <p className="mt-1 text-sm text-amber-300">รูปแบบ วว/ดด/ปป (ปี พ.ศ. 2 หลัก)</p>}
         {hintLevel >= 2 && <p className="mt-1 text-base font-bold text-amber-300">เฉลย: {hint}</p>}
       </div>
@@ -141,7 +141,7 @@ export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) 
           </div>
         ))}
       </div>
-      <p className="-mt-3 text-xs text-white/50">แตะช่องที่ใส่แล้วเพื่อลบ</p>
+      <p className="-mt-3 rounded-full bg-[#2a1140]/55 px-3 py-0.5 text-xs text-white/90">แตะช่องที่ใส่แล้วเพื่อลบ</p>
 
       {/* Digit tray */}
       <div className="flex max-w-sm flex-wrap items-center justify-center gap-3 pb-4">
