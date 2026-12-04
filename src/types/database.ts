@@ -287,6 +287,7 @@ export interface Database {
           stripe_payment_intent_id: string | null
           memory_id: string | null
           description: string | null
+          refund_of: string | null
           created_at: string
         }
         Insert: {
@@ -300,6 +301,7 @@ export interface Database {
           stripe_payment_intent_id?: string | null
           memory_id?: string | null
           description?: string | null
+          refund_of?: string | null
           created_at?: string
         }
         Update: {
@@ -313,6 +315,7 @@ export interface Database {
           stripe_payment_intent_id?: string | null
           memory_id?: string | null
           description?: string | null
+          refund_of?: string | null
           created_at?: string
         }
         Relationships: [
@@ -1021,6 +1024,14 @@ export interface Database {
       }
       verify_memory_gate: {
         Args: { p_memory_id: string; p_story_id: string; p_answer: string }
+        Returns: Json
+      }
+      deduct_cartoon_credit: {
+        Args: { p_user_id: string; p_cost: number }
+        Returns: Json
+      }
+      refund_cartoon_credit: {
+        Args: { p_user_id: string; p_cost: number; p_deduct_txn_id: string }
         Returns: Json
       }
       get_universe_feed: {

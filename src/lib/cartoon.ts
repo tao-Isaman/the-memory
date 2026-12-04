@@ -28,87 +28,79 @@ export type CartoonCreditError =
   | 'INSUFFICIENT_CREDITS'
   | 'CREDIT_DEDUCTION_FAILED';
 
+// Server-side upload validation (H2) lives in a pure, dependency-free module so it
+// can be unit-tested directly; re-exported here for existing import sites.
+export {
+  validateCartoonUpload,
+  CARTOON_MAX_UPLOAD_BYTES,
+  type CartoonUploadError,
+} from './cartoon-upload';
+
+/**
+ * Deduct cartoon credits atomically (H2). Delegates to the DB RPC
+ * `deduct_cartoon_credit`, which does a single `UPDATE ... WHERE balance >= cost
+ * RETURNING`, so N concurrent generate requests can never all succeed on one
+ * balance. Returns the deduction's transaction id so the caller can tie a refund
+ * to exactly this deduction.
+ */
 export async function deductCreditsForCartoon(
   supabase: SupabaseClient<Database>,
   userId: string
-): Promise<{ success: boolean; newBalance: number; error?: CartoonCreditError }> {
-  // Get current balance
-  const { data: userCredits, error: fetchError } = await supabase
-    .from('user_credits')
-    .select('*')
-    .eq('user_id', userId)
-    .single();
+): Promise<{ success: boolean; newBalance: number; txnId?: string; error?: CartoonCreditError }> {
+  const { data, error } = await supabase.rpc('deduct_cartoon_credit', {
+    p_user_id: userId,
+    p_cost: CARTOON_CREDIT_COST,
+  });
 
-  if (fetchError || !userCredits) {
-    return { success: false, newBalance: 0, error: 'CREDIT_ACCOUNT_NOT_FOUND' };
+  if (error || !data) {
+    console.error('deduct_cartoon_credit failed:', error);
+    return { success: false, newBalance: 0, error: 'CREDIT_DEDUCTION_FAILED' };
   }
 
-  if (userCredits.balance < CARTOON_CREDIT_COST) {
+  const r = data as {
+    ok: boolean;
+    new_balance?: number;
+    txn_id?: string;
+    error?: CartoonCreditError;
+  };
+
+  if (!r.ok) {
     return {
       success: false,
-      newBalance: userCredits.balance,
-      error: 'INSUFFICIENT_CREDITS',
+      newBalance: r.new_balance ?? 0,
+      error: r.error ?? 'CREDIT_DEDUCTION_FAILED',
     };
   }
 
-  const newBalance = userCredits.balance - CARTOON_CREDIT_COST;
-
-  // Deduct credits
-  const { error: updateError } = await supabase
-    .from('user_credits')
-    .update({
-      balance: newBalance,
-      total_used: userCredits.total_used + CARTOON_CREDIT_COST,
-    })
-    .eq('user_id', userId)
-    .eq('balance', userCredits.balance); // Optimistic lock
-
-  if (updateError) {
-    return { success: false, newBalance: userCredits.balance, error: 'CREDIT_DEDUCTION_FAILED' };
-  }
-
-  // Record transaction. `description` is a locale-neutral ledger note (admin-facing);
-  // the user-facing label in the credits page is derived from `type`, not from this string.
-  await supabase.from('credit_transactions').insert({
-    user_id: userId,
-    type: 'use',
-    amount: -CARTOON_CREDIT_COST,
-    balance_after: newBalance,
-    description: `Cartoon generation (${CARTOON_CREDIT_COST} credits)`,
-  });
-
-  return { success: true, newBalance };
+  return { success: true, newBalance: r.new_balance ?? 0, txnId: r.txn_id };
 }
 
+/**
+ * Refund one cartoon deduction (H2). Idempotent and tied to the exact deduction
+ * transaction via the DB RPC `refund_cartoon_credit` — at most one refund per
+ * deduction (a unique index is the hard backstop), so a failed/invalid generation
+ * can no longer inflate the balance by refunding more than it deducted. Pass the
+ * `txnId` returned by {@link deductCreditsForCartoon}; if it is missing (the deduct
+ * never happened) there is nothing to refund.
+ */
 export async function refundCreditsForCartoon(
   supabase: SupabaseClient<Database>,
-  userId: string
+  userId: string,
+  deductTxnId: string | undefined
 ): Promise<void> {
-  const { data: userCredits } = await supabase
-    .from('user_credits')
-    .select('*')
-    .eq('user_id', userId)
-    .single();
+  if (!deductTxnId) return;
 
-  if (!userCredits) return;
-
-  const newBalance = userCredits.balance + CARTOON_CREDIT_COST;
-
-  await supabase
-    .from('user_credits')
-    .update({
-      balance: newBalance,
-      total_used: Math.max(0, userCredits.total_used - CARTOON_CREDIT_COST),
-    })
-    .eq('user_id', userId);
-
-  await supabase.from('credit_transactions').insert({
-    user_id: userId,
-    type: 'refund',
-    amount: CARTOON_CREDIT_COST,
-    balance_after: newBalance,
-    description: 'Refund — cartoon generation failed',
+  const { error } = await supabase.rpc('refund_cartoon_credit', {
+    p_user_id: userId,
+    p_cost: CARTOON_CREDIT_COST,
+    p_deduct_txn_id: deductTxnId,
   });
+
+  // A unique_violation here means a concurrent refund already recorded one — the
+  // balance is correct either way. Any other error is logged for the operator.
+  if (error) {
+    console.error('refund_cartoon_credit failed (balance left unchanged):', error);
+  }
 }
 
 export async function saveCartoonGeneration(
