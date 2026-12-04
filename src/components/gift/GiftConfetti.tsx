@@ -3,27 +3,29 @@
 import { useEffect, useRef } from 'react';
 import { GIFT_CONFETTI } from '@/lib/gift/assets';
 
-// Paper-confetti burst (น้องหลิว's wrap-1..6 pieces, 2026-12-03). The artist
-// draws single still pieces; this canvas loop does all the motion: pieces burst
-// up from the box, then fall with spin, a paper "flip" (scaleY = cos) and a
-// side-to-side flutter. Mount it with a fresh `key` to replay. Decorative only.
+// Ambient paper confetti (น้องหลิว's 6 pieces, 2026-12-03) drifting down behind
+// the gift game the whole time (boss 2026-12-04: "เอากระดาษโปรยไปอยู่ที่
+// background แล้วให้แสดงตลอดเวลา"). The artist draws single still pieces; this
+// canvas loop adds the motion: slow fall, spin, a paper "flip" (scaleY = cos)
+// and a side-to-side flutter. Pieces that leave the bottom re-enter from the
+// top, so the loop never ends. Sits under the UI (z-0, no pointer events).
 // prefers-reduced-motion: renders nothing.
 
 interface Piece {
   img: HTMLImageElement;
   x: number;
   y: number;
-  vx: number;
   vy: number;
   rot: number;
   vrot: number;
   flip: number;
   vflip: number;
   sway: number;
+  swayAmp: number;
   size: number;
 }
 
-export default function GiftConfetti({ count = 140, durationMs = 3200 }: { count?: number; durationMs?: number }) {
+export default function GiftConfetti({ count = 46 }: { count?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -31,12 +33,19 @@ export default function GiftConfetti({ count = 140, durationMs = 3200 }: { count
     const canvas = ref.current;
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const W = window.innerWidth;
-    const H = window.innerHeight;
-    canvas.width = W * dpr;
-    canvas.height = H * dpr;
-    ctx.scale(dpr, dpr);
+
+    let W = 0;
+    let H = 0;
+    const resize = () => {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener('resize', resize);
 
     const imgs = GIFT_CONFETTI.map((a) => {
       const im = new Image();
@@ -44,49 +53,54 @@ export default function GiftConfetti({ count = 140, durationMs = 3200 }: { count
       return im;
     });
     const rnd = (a: number, b: number) => a + Math.random() * (b - a);
-    const pieces: Piece[] = Array.from({ length: count }, (_, i) => ({
+    const spawn = (p: Partial<Piece>, i: number, anywhere: boolean): Piece => ({
       img: imgs[i % imgs.length],
-      x: W / 2 + rnd(-W * 0.15, W * 0.15),
-      y: H * 0.45 + rnd(-30, 30),
-      vx: rnd(-7, 7),
-      vy: rnd(-17, -6),
+      x: rnd(0, W),
+      // first frame: spread over the whole screen; later re-entries start just above the top
+      y: anywhere ? rnd(-H * 0.1, H) : rnd(-80, -20),
+      vy: rnd(0.6, 1.7),
       rot: rnd(0, Math.PI * 2),
-      vrot: rnd(-0.15, 0.15),
+      vrot: rnd(-0.03, 0.03),
       flip: rnd(0, Math.PI * 2),
-      vflip: rnd(0.08, 0.22),
+      vflip: rnd(0.03, 0.09),
       sway: rnd(0, Math.PI * 2),
-      size: rnd(22, 40),
-    }));
+      swayAmp: rnd(0.3, 1.1),
+      size: rnd(16, 30),
+      ...p,
+    });
+    const pieces: Piece[] = Array.from({ length: count }, (_, i) => spawn({}, i, true));
 
     let raf = 0;
-    const start = performance.now();
+    let last = performance.now();
     const tick = (now: number) => {
-      const t = now - start;
+      // time-scaled so speed is the same at 60 Hz and 120 Hz; clamp after a hidden tab
+      const k = Math.min(3, (now - last) / 16.7);
+      last = now;
       ctx.clearRect(0, 0, W, H);
-      const fade = t > durationMs - 700 ? Math.max(0, (durationMs - t) / 700) : 1;
-      ctx.globalAlpha = fade;
-      for (const p of pieces) {
-        p.vy = Math.min(p.vy + 0.35, 3.2); // gravity, capped like air drag on paper
-        p.vx *= 0.97;
-        p.sway += 0.06;
-        p.x += p.vx + Math.sin(p.sway) * 0.9;
-        p.y += p.vy;
-        p.rot += p.vrot;
-        p.flip += p.vflip;
-        if (!p.img.complete || p.img.naturalWidth === 0) continue;
+      ctx.globalAlpha = 0.9;
+      pieces.forEach((p, i) => {
+        p.sway += 0.03 * k;
+        p.x += Math.sin(p.sway) * p.swayAmp * k;
+        p.y += p.vy * k;
+        p.rot += p.vrot * k;
+        p.flip += p.vflip * k;
+        if (p.y > H + 40 || p.x < -60 || p.x > W + 60) pieces[i] = spawn({}, i, false);
+        if (!p.img.complete || p.img.naturalWidth === 0) return;
         ctx.save();
         ctx.translate(p.x, p.y);
         ctx.rotate(p.rot);
         ctx.scale(1, Math.cos(p.flip));
         ctx.drawImage(p.img, -p.size / 2, -p.size / 2, p.size, p.size);
         ctx.restore();
-      }
-      if (t < durationMs) raf = requestAnimationFrame(tick);
-      else ctx.clearRect(0, 0, W, H);
+      });
+      raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [count, durationMs]);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', resize);
+    };
+  }, [count]);
 
-  return <canvas ref={ref} aria-hidden="true" className="pointer-events-none fixed inset-0 h-full w-full" style={{ zIndex: 30 }} />;
+  return <canvas ref={ref} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" style={{ zIndex: 0 }} />;
 }
