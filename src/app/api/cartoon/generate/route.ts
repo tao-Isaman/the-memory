@@ -8,6 +8,7 @@ import {
   deductCreditsForCartoon,
   refundCreditsForCartoon,
   saveCartoonGeneration,
+  validateCartoonUpload,
 } from '@/lib/cartoon';
 import { CARTOON_CREDIT_COST } from '@/lib/constants';
 
@@ -31,7 +32,16 @@ export async function POST(request: NextRequest) {
 
     const supabase = getSupabaseServiceClient();
 
-    // 1. Deduct credits first (fail fast)
+    // 0. Validate the upload SERVER-SIDE (magic bytes + size) BEFORE spending any
+    //    credit or calling OpenAI (H2). A junk file no longer deducts-then-refunds.
+    const arrayBuffer = await imageFile.arrayBuffer();
+    const userImageBuffer = Buffer.from(arrayBuffer);
+    const valid = validateCartoonUpload(userImageBuffer);
+    if (!valid.ok) {
+      return NextResponse.json({ error: valid.error }, { status: 400 });
+    }
+
+    // 1. Deduct credits atomically (fail fast). txnId ties the refund to THIS deduction.
     const deductResult = await deductCreditsForCartoon(supabase, userId);
     if (!deductResult.success) {
       return NextResponse.json(
@@ -39,15 +49,14 @@ export async function POST(request: NextRequest) {
         { status: 402 }
       );
     }
+    const deductTxnId = deductResult.txnId;
 
     try {
       // 2. Read template image
       const templatePath = join(process.cwd(), 'public', 'template', 'example.png');
       const templateBuffer = readFileSync(templatePath);
 
-      // 3. Convert uploaded file to Buffer
-      const arrayBuffer = await imageFile.arrayBuffer();
-      const userImageBuffer = Buffer.from(arrayBuffer);
+      // 3. (upload already converted to a Buffer and validated above)
 
       // 4. Generate cartoon image via OpenAI
       const b64Image = await generateCartoonImage(templateBuffer, userImageBuffer);
@@ -95,7 +104,7 @@ export async function POST(request: NextRequest) {
     } catch (genError) {
       // OpenAI or upload failed — refund credits
       console.error('Cartoon generation failed, refunding credits:', genError);
-      await refundCreditsForCartoon(supabase, userId);
+      await refundCreditsForCartoon(supabase, userId, deductTxnId);
 
       // Save failed record
       await saveCartoonGeneration(supabase, {
