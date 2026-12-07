@@ -1,7 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { GIFT_IMAGES } from '@/lib/gift/assets';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { GIFT_DIGITS, GIFT_IMAGES } from '@/lib/gift/assets';
 import GiftSprite from './GiftSprite';
 import GiftGlow from './GiftGlow';
 
@@ -11,6 +11,11 @@ import GiftGlow from './GiftGlow';
 // page. Digits repeat freely (each tile is a reusable source), tapping a filled
 // slot clears it, a wrong code shakes the box and raises the hint level, and the
 // full answer is revealed after three misses so no one is ever stuck.
+//
+// Hide-and-seek (boss 2026-12-07): the ten digit tiles are NOT in a tray. They are
+// scattered at random over the background (a new layout every visit), placed only in
+// free space — never over the hint card, the mascot or the slots — so the player has
+// to look around the scene to find each number.
 
 interface Props {
   code: string; // 6 digits
@@ -32,8 +37,64 @@ export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) 
   const attemptsRef = useRef(0);
   const solvedRef = useRef(false);
   const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
-  // Slight, stable rotations so the tile cloud looks scattered, not a grid.
-  const [rot] = useState(() => DIGITS.map(() => (Math.random() * 16 - 8).toFixed(1)));
+  // Random hiding spots (px, relative to the scene) + a slight tilt per tile.
+  const sceneRef = useRef<HTMLDivElement | null>(null);
+  const blockRefs = useRef<(HTMLElement | null)[]>([]);
+  const [spots, setSpots] = useState<{ x: number; y: number; r: number; s: number }[] | null>(null);
+
+  useLayoutEffect(() => {
+    const place = () => {
+      const scene = sceneRef.current;
+      if (!scene) return;
+      const box = scene.getBoundingClientRect();
+      const W = box.width;
+      const H = box.height;
+      const T = W < 380 ? 58 : 66; // tile size, >= 56px so a finger can grab it
+      const pad = 6;
+      // Areas a tile may not cover: hint card, mascot, slots (+ their helper text).
+      const blocks = blockRefs.current
+        .filter((el): el is HTMLElement => !!el)
+        .map((el) => {
+          const r = el.getBoundingClientRect();
+          return { l: r.left - box.left - pad, t: r.top - box.top - pad, r: r.right - box.left + pad, b: r.bottom - box.top + pad };
+        });
+      const edge = 8;
+      const bottomSafe = 16;
+      const placed: { x: number; y: number; r: number; s: number }[] = [];
+      const free = (x: number, y: number, size: number) =>
+        !blocks.some((k) => x < k.r && x + size > k.l && y < k.b && y + size > k.t) &&
+        !placed.some((p) => Math.abs(p.x - x) < size + 6 && Math.abs(p.y - y) < size + 6);
+      for (let i = 0; i < DIGITS.length; i++) {
+        const size = T * (0.9 + Math.random() * 0.2);
+        let spot: { x: number; y: number } | null = null;
+        for (let tries = 0; tries < 400 && !spot; tries++) {
+          const x = edge + Math.random() * Math.max(1, W - size - edge * 2);
+          const y = edge + Math.random() * Math.max(1, H - size - edge - bottomSafe);
+          if (free(x, y, size)) spot = { x, y };
+        }
+        // Very small screens: fall back to a row along the bottom edge (still shuffled).
+        if (!spot) spot = { x: edge + ((i * (W - size - edge * 2)) / 9), y: H - size - bottomSafe };
+        placed.push({ ...spot, r: Math.random() * 24 - 12, s: size });
+      }
+      // Shuffle which digit sits in which spot, so the order is never 0..9 top-down.
+      for (let i = placed.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [placed[i], placed[j]] = [placed[j], placed[i]];
+      }
+      setSpots(placed);
+    };
+    place();
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const onResize = () => {
+      clearTimeout(t);
+      t = setTimeout(place, 150);
+    };
+    window.addEventListener('resize', onResize);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener('resize', onResize);
+    };
+  }, []);
 
   const fillSlotAt = (clientX: number, clientY: number, digit: string) => {
     const idx = slotRefs.current.findIndex((el) => {
@@ -95,18 +156,30 @@ export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) 
 
   return (
     <div
-      className="flex h-full w-full flex-col items-center justify-between px-5 pt-6"
+      ref={sceneRef}
+      className="relative flex h-full w-full flex-col items-center justify-between px-5 pt-6"
       style={{ touchAction: 'none', paddingBottom: 'calc(1.5rem + env(safe-area-inset-bottom))' }}
     >
-      <div className="rounded-3xl bg-[#2a1140]/55 px-5 py-3 text-center backdrop-blur-sm">
+      <div
+        ref={(el) => {
+          blockRefs.current[0] = el;
+        }}
+        className="relative z-10 rounded-3xl bg-[#2a1140]/55 px-5 py-3 text-center backdrop-blur-sm"
+      >
         <h2 className="text-xl font-semibold text-white">ใส่รหัสปลดล็อกกล่อง 🔐</h2>
         <p className="mt-1 text-sm text-white/90">คำใบ้: <b>วันที่วันนี้</b></p>
+        <p className="mt-1 text-xs text-white/80">ตัวเลขซ่อนอยู่รอบๆ ฉาก หาให้เจอแล้วลากมาใส่ช่อง 🔍</p>
         {hintLevel >= 1 && <p className="mt-1 text-sm text-amber-300">รูปแบบ วว/ดด/ปป (ปี พ.ศ. 2 หลัก)</p>}
         {hintLevel >= 2 && <p className="mt-1 text-base font-bold text-amber-300">เฉลย: {hint}</p>}
       </div>
 
       {/* น้องปู: idle (animated WebP) → box-shake sprite once on a wrong code → idle */}
-      <div className="relative aspect-square w-[min(88vw,40vh)] max-w-full" data-testid="gift-code-mascot" data-state={boxShakeRun ? 'shake' : 'idle'}>
+      <div
+        ref={(el) => {
+          blockRefs.current[1] = el;
+        }}
+        className="relative aspect-square w-[min(56%,32vh)] max-w-full"
+        data-testid="gift-code-mascot" data-state={boxShakeRun ? 'shake' : 'idle'}>
         <GiftGlow />
         {boxShakeRun ? (
           <GiftSprite
@@ -124,8 +197,14 @@ export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) 
         <link rel="preload" as="image" href={GIFT_IMAGES.boxShake.file} />
       </div>
 
-      {/* Slots */}
-      <div className={`flex gap-2 rounded-2xl bg-white/60 p-2 shadow-[0_0_36px_18px_rgba(255,255,255,0.85)] ${shake ? 'gift-shake' : ''}`}>
+      {/* Slots + their helper note stay together */}
+      <div className="flex flex-col items-center gap-2">
+      <div
+        ref={(el) => {
+          blockRefs.current[2] = el;
+        }}
+        className={`relative z-10 flex gap-2 rounded-2xl bg-white/60 p-2 shadow-[0_0_36px_18px_rgba(255,255,255,0.85)] ${shake ? 'gift-shake' : ''}`}
+      >
         {slots.map((s, i) => (
           <div
             key={i}
@@ -133,46 +212,75 @@ export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) 
               slotRefs.current[i] = el;
             }}
             onClick={() => s && clearSlot(i)}
-            className={`flex h-14 w-11 items-center justify-center rounded-xl border-2 text-2xl font-bold transition-colors ${
+            className={`flex h-14 w-11 items-center justify-center overflow-hidden rounded-xl border-2 text-2xl font-bold transition-colors ${
               s ? 'border-amber-300 bg-white text-[#4A1942]' : 'border-dashed border-[#c98bb9] bg-white/70 text-[#c98bb9]'
             }`}
           >
-            {s ?? '•'}
+            {s ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={GIFT_DIGITS[s].file} alt={s} draggable={false} className="h-11 w-11 object-contain" />
+            ) : (
+              '•'
+            )}
           </div>
         ))}
       </div>
-      <p className="-mt-3 rounded-full bg-[#2a1140]/55 px-3 py-0.5 text-xs text-white/90">แตะช่องที่ใส่แล้วเพื่อลบ</p>
-
-      {/* Digit tray */}
-      <div className="flex max-w-sm flex-wrap items-center justify-center gap-3 pb-4">
-        {DIGITS.map((d, i) => (
-          <button
-            key={d}
-            type="button"
-            onPointerDown={startDrag(d)}
-            onPointerMove={moveDrag}
-            onPointerUp={endDrag(d)}
-            aria-label={`ลากเลข ${d}`}
-            className="flex h-14 w-14 touch-none select-none items-center justify-center rounded-2xl bg-gradient-to-br from-rose-400 to-fuchsia-500 text-2xl font-bold text-white shadow-lg active:scale-95"
-            style={{ transform: `rotate(${rot[i]}deg)`, touchAction: 'none' }}
-          >
-            {d}
-          </button>
-        ))}
+      <p
+        ref={(el) => {
+          blockRefs.current[3] = el;
+        }}
+        className="relative z-10 rounded-full bg-[#2a1140]/55 px-3 py-0.5 text-xs text-white/90"
+      >
+        แตะช่องที่ใส่แล้วเพื่อลบ
+      </p>
       </div>
+
+      {/* Free space below the slots — part of the hiding ground. */}
+      <div aria-hidden className="h-[22vh] min-h-28 w-full shrink-0" />
+
+      {/* Digits hidden around the scene (random spots, see useLayoutEffect). */}
+      {spots &&
+        DIGITS.map((d, i) => {
+          const p = spots[i];
+          return (
+            <button
+              key={d}
+              type="button"
+              onPointerDown={startDrag(d)}
+              onPointerMove={moveDrag}
+              onPointerUp={endDrag(d)}
+              aria-label={`ลากเลข ${d}`}
+              data-testid={`gift-digit-${d}`}
+              className="gift-digit absolute z-0 touch-none select-none active:scale-95"
+              style={{
+                left: p.x,
+                top: p.y,
+                width: p.s,
+                height: p.s,
+                transform: `rotate(${p.r.toFixed(1)}deg)`,
+                touchAction: 'none',
+                animationDelay: `${(i * 0.37).toFixed(2)}s`,
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={GIFT_DIGITS[d].file} alt="" draggable={false} className="pointer-events-none h-full w-full object-contain drop-shadow-md" />
+            </button>
+          );
+        })}
 
       {/* Drag ghost */}
       {drag && (
         <div
           aria-hidden
-          className="pointer-events-none fixed z-50 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-2xl bg-fuchsia-500 text-2xl font-bold text-white opacity-90 shadow-xl"
+          className="pointer-events-none fixed z-50 h-16 w-16 -translate-x-1/2 -translate-y-1/2 scale-110 drop-shadow-xl"
           style={{ left: drag.x, top: drag.y }}
         >
-          {drag.digit}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={GIFT_DIGITS[drag.digit].file} alt="" className="h-full w-full object-contain" />
         </div>
       )}
 
-      <style>{`@keyframes giftShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(7px)}}.gift-shake{animation:giftShake .5s}@media (prefers-reduced-motion: reduce){.gift-shake{animation:none}}`}</style>
+      <style>{`@keyframes giftShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(7px)}}.gift-shake{animation:giftShake .5s}@keyframes giftTwinkle{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}.gift-digit{animation:giftTwinkle 3.2s ease-in-out infinite}@media (prefers-reduced-motion: reduce){.gift-shake,.gift-digit{animation:none}}`}</style>
     </div>
   );
 }

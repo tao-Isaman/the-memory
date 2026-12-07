@@ -64,7 +64,8 @@ export const GIFT_CODE = {
 export const GIFT_DIGITS = Object.fromEntries(
   Array.from({ length: 10 }, (_, d) => [
     String(d),
-    { file: `/gift/digit-${d}.png`, w: 128, h: 128, frames: 1, desc: `เลข ${d} (ตัวลาก) — มี digit-${d}-drag.png ขณะลากได้` },
+    // แบบ ② ของน้องหลิว (เลขขาวบนรูปทรงคริสต์มาส) — เจ้านายเลือก 2026-12-07; ตัดจากภาพร่าง รอไฟล์จริงจากน้องแล้วสลับไฟล์ได้เลย
+    { file: `/gift/digit-${d}.webp`, w: 256, h: 256, frames: 1, desc: `เลข ${d} (ตัวลาก) — ซ่อนกระจายแบบสุ่มบนฉาก ให้ผู้เล่นตามหา` },
   ]),
 ) as Record<string, GiftImageAsset>;
 
