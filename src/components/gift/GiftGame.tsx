@@ -32,7 +32,12 @@ export default function GiftGame() {
 
   const code = useMemo(() => todayCode(), []);
   const hint = useMemo(() => todayCodeHint(), []);
-  const effect = useMemo(() => effectForDate(), []);
+  // `?theme=newyear|christmas` previews a season's look before its dates.
+  const themeParam = params.get('theme');
+  const effect = useMemo(
+    () => (themeParam === 'newyear' ? 'fireworks' : themeParam === 'christmas' ? 'snow' : effectForDate()),
+    [themeParam],
+  );
   const audioRef = useRef<HTMLAudioElement>(null);
 
   const go = useCallback((s: Scene) => setScene(s), []);
