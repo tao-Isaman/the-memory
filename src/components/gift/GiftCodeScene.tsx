@@ -36,7 +36,8 @@ function pickFrames(): string[] {
   return all.slice(0, DIGITS.length);
 }
 
-// One tile = random Christmas frame + white digit on top (G-04).
+// One tile = random Christmas frame + white digit on top (G-04). The digit is drawn
+// at ~64% so the frame shape stays visible around it (น้องหลิว 2026-12-08).
 function DigitTile({ digit, frame, className }: { digit: string; frame?: string; className?: string }) {
   return (
     <span className={`relative block ${className ?? ''}`}>
@@ -45,7 +46,7 @@ function DigitTile({ digit, frame, className }: { digit: string; frame?: string;
         <img src={frame} alt="" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-contain" />
       )}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={GIFT_DIGITS[digit].file} alt="" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-contain" />
+      <img src={GIFT_DIGITS[digit].file} alt="" draggable={false} className="pointer-events-none absolute inset-[18%] h-[64%] w-[64%] object-contain" />
     </span>
   );
 }
