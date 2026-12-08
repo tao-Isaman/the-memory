@@ -195,7 +195,7 @@ export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) 
         }}
         // Hint card art (น้องหลิว 2026-12-08): red snow-edged sign with a green bow.
         // Stretched to fit the text; padding keeps the text inside the red area.
-        className="relative z-10 w-full max-w-[24rem] bg-[length:100%_100%] bg-no-repeat px-[16%] pb-[12%] pt-[6%] text-center [text-shadow:0_1px_2px_rgba(90,0,10,0.6)]"
+        className="relative z-10 w-full max-w-[24rem] bg-[length:100%_100%] bg-no-repeat px-[16%] pb-[19%] pt-[7%] text-center [text-shadow:0_1px_2px_rgba(90,0,10,0.6)]"
         style={{ backgroundImage: `url(${GIFT_CODE.hintCard.file})` }}
       >
         <h2 className="text-xl font-semibold text-white">ใส่รหัสปลดล็อกกล่อง 🔐</h2>
