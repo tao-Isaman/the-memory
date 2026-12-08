@@ -204,13 +204,13 @@ export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) 
           src={GIFT_CODE.calendarIcon.file}
           alt=""
           draggable={false}
-          className="pointer-events-none absolute right-[7%] top-[3%] w-[13%] rotate-[14deg] drop-shadow-md"
+          className="pointer-events-none absolute right-[10%] top-[3%] w-[14%] rotate-[14deg] drop-shadow-md"
         />
         <h2 className="text-xl font-semibold text-white">ใส่รหัสปลดล็อกกล่อง</h2>
         <p className="mt-0.5 text-sm text-white">
           คำใบ้: <b>วันที่วันนี้</b>
         </p>
-        <p className="mt-0.5 text-xs text-white/95">ตัวเลขซ่อนอยู่รอบๆ ฉาก หาให้เจอแล้วลากมาใส่ช่อง 🔍</p>
+        <p className="mt-0.5 text-xs text-white/95">ตัวเลขซ่อนอยู่รอบๆ ฉาก หาให้เจอแล้วลากมาใส่ช่อง</p>
         {hintLevel >= 1 && <p className="mt-1 text-sm font-semibold text-yellow-200">รูปแบบ วว/ดด/ปป (ปี พ.ศ. 2 หลัก)</p>}
         {hintLevel >= 2 && <p className="mt-1 text-base font-bold text-yellow-200">เฉลย: {hint}</p>}
       </div>
