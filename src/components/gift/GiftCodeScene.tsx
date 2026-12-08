@@ -90,18 +90,34 @@ export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) 
       const edge = 8;
       const bottomSafe = 16;
       const placed: { x: number; y: number; r: number; s: number }[] = [];
-      const free = (x: number, y: number, size: number) =>
-        !blocks.some((k) => x < k.r && x + size > k.l && y < k.b && y + size > k.t) &&
-        !placed.some((p) => Math.abs(p.x - x) < size + 6 && Math.abs(p.y - y) < size + 6);
+      // A tile tilted up to 12° needs ~1.19x its size, so spacing and block checks use
+      // that grown box, and two tiles of different sizes are compared centre to centre.
+      const TILT = 1.19;
+      const free = (x: number, y: number, size: number, gap: number) => {
+        const grow = (size * (TILT - 1)) / 2;
+        if (blocks.some((k) => x - grow < k.r && x + size + grow > k.l && y - grow < k.b && y + size + grow > k.t)) return false;
+        const cx = x + size / 2;
+        const cy = y + size / 2;
+        return !placed.some((p) => {
+          const min = ((size + p.s) / 2) * TILT + gap;
+          return Math.abs(p.x + p.s / 2 - cx) < min && Math.abs(p.y + p.s / 2 - cy) < min;
+        });
+      };
       for (let i = 0; i < DIGITS.length; i++) {
-        const size = T * (0.9 + Math.random() * 0.2);
+        let size = T * (0.9 + Math.random() * 0.2);
         let spot: { x: number; y: number } | null = null;
-        for (let tries = 0; tries < 400 && !spot; tries++) {
-          const x = edge + Math.random() * Math.max(1, W - size - edge * 2);
-          const y = edge + Math.random() * Math.max(1, H - size - edge - bottomSafe);
-          if (free(x, y, size)) spot = { x, y };
+        // Try with a comfortable gap first; on crowded screens relax the gap, then shrink
+        // the tile a little. Tiles never overlap each other or the card/mascot/slots.
+        for (let round = 0; round < 6 && !spot; round++) {
+          const gap = Math.max(0, 8 - round * 3);
+          if (round >= 3) size = Math.max(48, size * 0.92);
+          for (let tries = 0; tries < 500 && !spot; tries++) {
+            const x = edge + Math.random() * Math.max(1, W - size - edge * 2);
+            const y = edge + Math.random() * Math.max(1, H - size - edge - bottomSafe);
+            if (free(x, y, size, gap)) spot = { x, y };
+          }
         }
-        // Very small screens: fall back to a row along the bottom edge (still shuffled).
+        // Last resort on tiny screens: a row along the bottom edge (still shuffled).
         if (!spot) spot = { x: edge + ((i * (W - size - edge * 2)) / 9), y: H - size - bottomSafe };
         placed.push({ ...spot, r: Math.random() * 24 - 12, s: size });
       }
