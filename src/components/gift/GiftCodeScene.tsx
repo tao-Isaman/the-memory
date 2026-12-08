@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { GIFT_DIGITS, GIFT_FRAMES, GIFT_IMAGES } from '@/lib/gift/assets';
+import { GIFT_CODE, GIFT_DIGITS, GIFT_FRAMES, GIFT_IMAGES } from '@/lib/gift/assets';
 import GiftSprite from './GiftSprite';
 import GiftGlow from './GiftGlow';
 
@@ -241,14 +241,21 @@ export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) 
               slotRefs.current[i] = el;
             }}
             onClick={() => s && clearSlot(i)}
-            className={`flex h-14 w-11 items-center justify-center overflow-hidden rounded-xl border-2 text-2xl font-bold transition-colors ${
-              s ? 'border-amber-300 bg-white text-[#4A1942]' : 'border-dashed border-[#c98bb9] bg-white/70 text-[#c98bb9]'
-            }`}
+            className="relative h-12 w-12"
           >
-            {s ? (
-              <DigitTile digit={s} frame={frames?.[Number(s)]} className="h-11 w-11" />
-            ) : (
-              '•'
+            {/* Slot art = red gift box (น้องหลิว 2026-12-08): "?" when empty; when
+                filled, the digit tile sits in the box's cream window. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={s ? GIFT_CODE.slotFilled.file : GIFT_CODE.slotEmpty.file}
+              alt=""
+              draggable={false}
+              className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+            />
+            {s && (
+              <span className="absolute left-[20%] top-[31%] h-[56%] w-[62%]">
+                <DigitTile digit={s} frame={frames?.[Number(s)]} className="h-full w-full" />
+              </span>
             )}
           </div>
         ))}

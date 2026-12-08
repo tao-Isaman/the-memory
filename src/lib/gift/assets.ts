@@ -57,8 +57,8 @@ export const GIFT_BACKGROUNDS = {
 
 // Code scene: draggable digits, slots, hint + message cards.
 export const GIFT_CODE = {
-  slotEmpty: { file: '/gift/slot-empty.png', w: 112, h: 136, frames: 1, desc: 'ช่องรหัสว่าง' },
-  slotFilled: { file: '/gift/slot-filled.png', w: 112, h: 136, frames: 1, desc: 'ช่องรหัสที่ใส่เลขแล้ว (เลขวางทับด้วยโค้ด)' },
+  slotEmpty: { file: '/gift/slot-empty.webp', w: 256, h: 256, frames: 1, desc: 'ช่องรหัสว่าง: กล่องของขวัญแดงมี ? (art น้องหลิว 2026-12-08)' },
+  slotFilled: { file: '/gift/slot-filled.webp', w: 256, h: 256, frames: 1, desc: 'ช่องรหัสที่ใส่เลขแล้ว: กล่องเปล่า, ป้ายเลข (กรอบ+เลข) วางทับในช่องครีมด้วยโค้ด' },
   hintCard: { file: '/gift/hint-card.svg', w: 640, h: 200, frames: 1, desc: 'การ์ดคำใบ้ (ข้อความใส่ด้วยโค้ด)' },
   messageFrame: { file: '/gift/message-frame.svg', w: 900, h: 600, frames: 1, desc: 'กรอบข้อความฉากเปิด ("ถึง [ชื่อ]" ใส่ด้วยโค้ด)' },
 } as const satisfies Record<string, GiftImageAsset>;
