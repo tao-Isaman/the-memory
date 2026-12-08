@@ -198,13 +198,17 @@ export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) 
         className="relative z-10 w-full max-w-[24rem] bg-[length:100%_100%] bg-no-repeat px-[16%] pb-[19%] pt-[7%] text-center [text-shadow:0_1px_2px_rgba(90,0,10,0.6)]"
         style={{ backgroundImage: `url(${GIFT_CODE.hintCard.file})` }}
       >
-        <h2 className="text-xl font-semibold text-white">ใส่รหัสปลดล็อกกล่อง 🔐</h2>
-        <p className="mt-0.5 flex items-center justify-center gap-1 text-sm text-white">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={GIFT_CODE.calendarIcon.file} alt="" draggable={false} className="h-7 w-7 drop-shadow" />
-          <span>
-            คำใบ้: <b>วันที่วันนี้</b>
-          </span>
+        {/* Calendar sticker tilted on the card's top-right corner (น้องหลิว's layout 2026-12-08). */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={GIFT_CODE.calendarIcon.file}
+          alt=""
+          draggable={false}
+          className="pointer-events-none absolute right-[7%] top-[3%] w-[13%] rotate-[14deg] drop-shadow-md"
+        />
+        <h2 className="text-xl font-semibold text-white">ใส่รหัสปลดล็อกกล่อง</h2>
+        <p className="mt-0.5 text-sm text-white">
+          คำใบ้: <b>วันที่วันนี้</b>
         </p>
         <p className="mt-0.5 text-xs text-white/95">ตัวเลขซ่อนอยู่รอบๆ ฉาก หาให้เจอแล้วลากมาใส่ช่อง 🔍</p>
         {hintLevel >= 1 && <p className="mt-1 text-sm font-semibold text-yellow-200">รูปแบบ วว/ดด/ปป (ปี พ.ศ. 2 หลัก)</p>}
