@@ -193,13 +193,16 @@ export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) 
         ref={(el) => {
           blockRefs.current[0] = el;
         }}
-        className="relative z-10 rounded-3xl bg-[#2a1140]/55 px-5 py-3 text-center backdrop-blur-sm"
+        // Hint card art (น้องหลิว 2026-12-08): red snow-edged sign with a green bow.
+        // Stretched to fit the text; padding keeps the text inside the red area.
+        className="relative z-10 w-full max-w-[24rem] bg-[length:100%_100%] bg-no-repeat px-[13%] pb-[9%] pt-[5%] text-center [text-shadow:0_1px_2px_rgba(90,0,10,0.6)]"
+        style={{ backgroundImage: `url(${GIFT_CODE.hintCard.file})` }}
       >
         <h2 className="text-xl font-semibold text-white">ใส่รหัสปลดล็อกกล่อง 🔐</h2>
-        <p className="mt-1 text-sm text-white/90">คำใบ้: <b>วันที่วันนี้</b></p>
-        <p className="mt-1 text-xs text-white/80">ตัวเลขซ่อนอยู่รอบๆ ฉาก หาให้เจอแล้วลากมาใส่ช่อง 🔍</p>
-        {hintLevel >= 1 && <p className="mt-1 text-sm text-amber-300">รูปแบบ วว/ดด/ปป (ปี พ.ศ. 2 หลัก)</p>}
-        {hintLevel >= 2 && <p className="mt-1 text-base font-bold text-amber-300">เฉลย: {hint}</p>}
+        <p className="mt-0.5 text-sm text-white">คำใบ้: <b>วันที่วันนี้</b></p>
+        <p className="mt-0.5 text-xs text-white/95">ตัวเลขซ่อนอยู่รอบๆ ฉาก หาให้เจอแล้วลากมาใส่ช่อง 🔍</p>
+        {hintLevel >= 1 && <p className="mt-1 text-sm font-semibold text-yellow-200">รูปแบบ วว/ดด/ปป (ปี พ.ศ. 2 หลัก)</p>}
+        {hintLevel >= 2 && <p className="mt-1 text-base font-bold text-yellow-200">เฉลย: {hint}</p>}
       </div>
 
       {/* น้องปู: idle (animated WebP) → box-shake sprite once on a wrong code → idle */}
