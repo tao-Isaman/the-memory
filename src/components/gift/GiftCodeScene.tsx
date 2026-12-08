@@ -199,7 +199,13 @@ export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) 
         style={{ backgroundImage: `url(${GIFT_CODE.hintCard.file})` }}
       >
         <h2 className="text-xl font-semibold text-white">ใส่รหัสปลดล็อกกล่อง 🔐</h2>
-        <p className="mt-0.5 text-sm text-white">คำใบ้: <b>วันที่วันนี้</b></p>
+        <p className="mt-0.5 flex items-center justify-center gap-1 text-sm text-white">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={GIFT_CODE.calendarIcon.file} alt="" draggable={false} className="h-7 w-7 drop-shadow" />
+          <span>
+            คำใบ้: <b>วันที่วันนี้</b>
+          </span>
+        </p>
         <p className="mt-0.5 text-xs text-white/95">ตัวเลขซ่อนอยู่รอบๆ ฉาก หาให้เจอแล้วลากมาใส่ช่อง 🔍</p>
         {hintLevel >= 1 && <p className="mt-1 text-sm font-semibold text-yellow-200">รูปแบบ วว/ดด/ปป (ปี พ.ศ. 2 หลัก)</p>}
         {hintLevel >= 2 && <p className="mt-1 text-base font-bold text-yellow-200">เฉลย: {hint}</p>}

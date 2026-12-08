@@ -59,6 +59,7 @@ export const GIFT_BACKGROUNDS = {
 export const GIFT_CODE = {
   slotEmpty: { file: '/gift/slot-empty.webp', w: 256, h: 256, frames: 1, desc: 'ช่องรหัสว่าง: กล่องของขวัญแดงมี ? (art น้องหลิว 2026-12-08)' },
   slotFilled: { file: '/gift/slot-filled.webp', w: 256, h: 256, frames: 1, desc: 'ช่องรหัสที่ใส่เลขแล้ว: กล่องเปล่า, ป้ายเลข (กรอบ+เลข) วางทับในช่องครีมด้วยโค้ด' },
+  calendarIcon: { file: '/gift/icon-calendar.webp', w: 256, h: 256, frames: 1, desc: 'ไอคอนปฏิทิน ข้างคำใบ้ "วันที่วันนี้" (art น้องหลิว 2026-12-08)' },
   hintCard: { file: '/gift/hint-card.webp', w: 960, h: 300, frames: 1, desc: 'การ์ดคำใบ้: ป้ายแดงขอบหิมะ + โบว์เขียว (art น้องหลิว 2026-12-08), ข้อความสีขาวใส่ด้วยโค้ด' },
   messageFrame: { file: '/gift/message-frame.svg', w: 900, h: 600, frames: 1, desc: 'กรอบข้อความฉากเปิด ("ถึง [ชื่อ]" ใส่ด้วยโค้ด)' },
 } as const satisfies Record<string, GiftImageAsset>;
