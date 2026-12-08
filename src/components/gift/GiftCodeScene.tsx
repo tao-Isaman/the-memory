@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { GIFT_DIGITS, GIFT_IMAGES } from '@/lib/gift/assets';
+import { GIFT_DIGITS, GIFT_FRAMES, GIFT_IMAGES } from '@/lib/gift/assets';
 import GiftSprite from './GiftSprite';
 import GiftGlow from './GiftGlow';
 
@@ -26,9 +26,37 @@ interface Props {
 
 const DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
+// Pick 10 of the 12 frame shapes in random order: frames[d] dresses digit d.
+function pickFrames(): string[] {
+  const all = GIFT_FRAMES.map((f) => f.file);
+  for (let i = all.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [all[i], all[j]] = [all[j], all[i]];
+  }
+  return all.slice(0, DIGITS.length);
+}
+
+// One tile = random Christmas frame + white digit on top (G-04).
+function DigitTile({ digit, frame, className }: { digit: string; frame?: string; className?: string }) {
+  return (
+    <span className={`relative block ${className ?? ''}`}>
+      {frame && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={frame} alt="" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-contain" />
+      )}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={GIFT_DIGITS[digit].file} alt="" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-contain" />
+    </span>
+  );
+}
+
 export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) {
   const [slots, setSlots] = useState<(string | null)[]>(() => Array(6).fill(null));
   const [drag, setDrag] = useState<{ digit: string; x: number; y: number } | null>(null);
+  // Random frame per digit, chosen once per visit on the client (not during SSR,
+  // so hydration stays stable). Kept across resizes, unlike the hiding spots.
+  const [frames, setFrames] = useState<string[] | null>(null);
+  useLayoutEffect(() => setFrames(pickFrames()), []);
   const [shake, setShake] = useState(false);
   // น้องปู box-shake sprite: >0 = playing run #n (new key replays it), 0 = idle.
   const [boxShakeRun, setBoxShakeRun] = useState(0);
@@ -217,8 +245,7 @@ export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) 
             }`}
           >
             {s ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={GIFT_DIGITS[s].file} alt={s} draggable={false} className="h-11 w-11 object-contain" />
+              <DigitTile digit={s} frame={frames?.[Number(s)]} className="h-11 w-11" />
             ) : (
               '•'
             )}
@@ -262,8 +289,7 @@ export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) 
                 animationDelay: `${(i * 0.37).toFixed(2)}s`,
               }}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={GIFT_DIGITS[d].file} alt="" draggable={false} className="pointer-events-none h-full w-full object-contain drop-shadow-md" />
+              <DigitTile digit={d} frame={frames?.[i]} className="h-full w-full drop-shadow-md" />
             </button>
           );
         })}
@@ -275,8 +301,7 @@ export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) 
           className="pointer-events-none fixed z-50 h-16 w-16 -translate-x-1/2 -translate-y-1/2 scale-110 drop-shadow-xl"
           style={{ left: drag.x, top: drag.y }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={GIFT_DIGITS[drag.digit].file} alt="" className="h-full w-full object-contain" />
+          <DigitTile digit={drag.digit} frame={frames?.[Number(drag.digit)]} className="h-full w-full" />
         </div>
       )}
 

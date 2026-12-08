@@ -62,14 +62,20 @@ export const GIFT_CODE = {
   hintCard: { file: '/gift/hint-card.svg', w: 640, h: 200, frames: 1, desc: 'การ์ดคำใบ้ (ข้อความใส่ด้วยโค้ด)' },
   messageFrame: { file: '/gift/message-frame.svg', w: 900, h: 600, frames: 1, desc: 'กรอบข้อความฉากเปิด ("ถึง [ชื่อ]" ใส่ด้วยโค้ด)' },
 } as const satisfies Record<string, GiftImageAsset>;
-// Digit tiles digit-0..9 (+ optional digit-N-drag while dragging).
+// Digit tiles (G-04, art น้องหลิว 2026-12-08, style ② chosen by the boss 2026-12-07):
+// each tile = one Christmas-shape FRAME (12 drawn) + one white DIGIT layered on top.
+// The scene pairs frames and digits at random on every visit (GiftCodeScene), so the
+// same number wears a different shape each time. Both layers are 256×256 transparent
+// WebP downscaled from the 512×512 PNG originals.
 export const GIFT_DIGITS = Object.fromEntries(
   Array.from({ length: 10 }, (_, d) => [
     String(d),
-    // แบบ ② ของน้องหลิว (เลขขาวบนรูปทรงคริสต์มาส) — เจ้านายเลือก 2026-12-07; ตัดจากภาพร่าง รอไฟล์จริงจากน้องแล้วสลับไฟล์ได้เลย
-    { file: `/gift/digit-${d}.webp`, w: 256, h: 256, frames: 1, desc: `เลข ${d} (ตัวลาก) — ซ่อนกระจายแบบสุ่มบนฉาก ให้ผู้เล่นตามหา` },
+    { file: `/gift/digit-${d}.webp`, w: 256, h: 256, frames: 1, desc: `เลข ${d} สีขาว (โปร่งใส) — วางทับกรอบที่สุ่มได้` },
   ]),
 ) as Record<string, GiftImageAsset>;
+export const GIFT_FRAMES: GiftImageAsset[] = Array.from({ length: 12 }, (_, i) => ({
+  file: `/gift/frame-${i + 1}.webp`, w: 256, h: 256, frames: 1, desc: 'กรอบรูปทรงคริสต์มาส (ดาว ลูกบอล ลูกแก้วหิมะ หมวก ถุงมือ หัวใจ เทียน ถุงเท้า ขนมปังขิง ต้นไม้ สโนว์แมน กล่องของขวัญ)',
+}));
 
 // Particle sprites (optional — the effect falls back to ❄ / drawn dots).
 export const GIFT_PARTICLES = {
