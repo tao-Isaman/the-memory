@@ -127,7 +127,9 @@ export default function GiftGame() {
       {scene === 'reveal' && <GiftEffects kind={effect} />}
 
       <div className="relative z-10 mx-auto flex h-full max-w-md flex-col">
-        {/* ---------- INTRO ---------- */}
+        {/* ---------- INTRO ----------
+            The intro box size w-[min(88vw,46vh)] is the mascot size on every scene
+            (boss 2026-12-09); keep unwrap, code and reveal in step with it. */}
         {scene === 'intro' && (
           <div className="flex h-full flex-col items-center justify-center gap-5 px-6 text-center">
             <div className="relative aspect-square w-[min(88vw,46vh)] max-w-full">
@@ -165,7 +167,7 @@ export default function GiftGame() {
               type="button"
               onClick={tapUnwrap}
               aria-label="แตะเพื่อแกะกล่อง"
-              className="relative aspect-square w-[min(92vw,62vh)] max-w-full active:scale-95"
+              className="relative aspect-square w-[min(88vw,46vh)] max-w-full active:scale-95"
             >
               <GiftGlow />
               {GIFT_CONFETTI.map((c) => <link key={c.file} rel="preload" as="image" href={c.file} />)}
@@ -198,8 +200,9 @@ export default function GiftGame() {
               {soundOn ? '🔊' : '🔇'}
             </button>
             {/* น้องปูเปิดฝา (G-05): play the lid-pop strip once, then hold the last (open, glowing) frame.
-                Frames are 512 wide like the ribbon strip but taller (656) so the flying lid isn't clipped. */}
-            <div className="relative w-[min(60vw,30vh)] max-w-full" style={{ aspectRatio: `${GIFT_IMAGES.boxOpen.w} / ${GIFT_IMAGES.boxOpen.h}` }}>
+                Frames are 512 wide like the ribbon strip but taller (656) so the flying lid isn't clipped.
+                Width ≈ the mascot size used on every scene (42vh, not 46vh, so the taller frame + card fit). */}
+            <div className="relative w-[min(88vw,42vh)] max-w-full" style={{ aspectRatio: `${GIFT_IMAGES.boxOpen.w} / ${GIFT_IMAGES.boxOpen.h}` }}>
               <GiftGlow />
               {lidOpen ? (
                 <div
