@@ -150,7 +150,8 @@ function pickFrames(): string[] {
   return all.slice(0, DIGITS.length);
 }
 
-// One tile = random Christmas frame + white digit on top (G-04). The digit is drawn
+// Hidden tiles twinkle with a slow white/gold outline glow (boss 2026-12-09) so they
+// stand out from busy backgrounds. One tile = random Christmas frame + white digit on top (G-04). The digit is drawn
 // at ~64% so the frame shape stays visible around it (น้องหลิว 2026-12-08).
 function DigitTile({ digit, frame, className, style }: { digit: string; frame?: string; className?: string; style?: React.CSSProperties }) {
   return (
@@ -466,7 +467,7 @@ export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) 
               <DigitTile
                 digit={d}
                 frame={frames?.[i]}
-                className="gift-digit h-full w-full drop-shadow-md"
+                className="gift-digit h-full w-full"
                 style={{ animationDelay: `${(i * 0.37).toFixed(2)}s` }}
               />
             </button>
@@ -484,7 +485,7 @@ export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) 
         </div>
       )}
 
-      <style>{`@keyframes giftShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(7px)}}.gift-shake{animation:giftShake .5s}@keyframes giftTwinkle{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}.gift-digit{animation:giftTwinkle 3.2s ease-in-out infinite}@keyframes giftPop{0%{opacity:0;scale:.2}70%{opacity:1;scale:1.15}100%{opacity:1;scale:1}}.gift-pop{animation:giftPop .35s ease-out both}@keyframes giftBurst{0%{transform:translate(0,0) rotate(0) scale(1);opacity:1}25%{transform:translate(0,0) rotate(0) scale(1.35);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.6);opacity:0}}.gift-burst{animation:giftBurst .65s cubic-bezier(.2,.7,.4,1) forwards;z-index:30}@keyframes giftSpark{0%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3);opacity:0}}.gift-spark{animation:giftSpark .55s ease-out forwards;z-index:31}@media (prefers-reduced-motion: reduce){.gift-shake,.gift-digit,.gift-pop,.gift-burst,.gift-spark{animation:none}}`}</style>
+      <style>{`@keyframes giftShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(7px)}}.gift-shake{animation:giftShake .5s}@keyframes giftTwinkle{0%,100%{filter:brightness(1) drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px rgba(255,236,150,.35)) drop-shadow(0 2px 3px rgba(0,0,0,.25))}50%{filter:brightness(1.15) drop-shadow(0 0 2px #fff) drop-shadow(0 0 9px rgba(255,226,120,.95)) drop-shadow(0 2px 3px rgba(0,0,0,.25))}}.gift-digit{animation:giftTwinkle 2.8s ease-in-out infinite}@media (prefers-reduced-motion: reduce){.gift-digit{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px rgba(255,226,120,.8))}}@keyframes giftPop{0%{opacity:0;scale:.2}70%{opacity:1;scale:1.15}100%{opacity:1;scale:1}}.gift-pop{animation:giftPop .35s ease-out both}@keyframes giftBurst{0%{transform:translate(0,0) rotate(0) scale(1);opacity:1}25%{transform:translate(0,0) rotate(0) scale(1.35);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.6);opacity:0}}.gift-burst{animation:giftBurst .65s cubic-bezier(.2,.7,.4,1) forwards;z-index:30}@keyframes giftSpark{0%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3);opacity:0}}.gift-spark{animation:giftSpark .55s ease-out forwards;z-index:31}@media (prefers-reduced-motion: reduce){.gift-shake,.gift-digit,.gift-pop,.gift-burst,.gift-spark{animation:none}}`}</style>
     </div>
   );
 }
