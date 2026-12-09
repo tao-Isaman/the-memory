@@ -71,42 +71,64 @@ function measure(scene: HTMLElement | null, blockEls: (HTMLElement | null)[]) {
       const [ix, iy] = (el.dataset.blockInset ?? '0,0').split(',').map(Number);
       const dx = r.width * (ix || 0);
       const dy = r.height * (iy || 0);
-      return { l: r.left + dx - box.left - pad, t: r.top + dy - box.top - pad, r: r.right - dx - box.left + pad, b: r.bottom - dy - box.top + pad };
+      const soft = el.dataset.blockSoft === 'true'; // may be covered as a last resort
+      return { l: r.left + dx - box.left - pad, t: r.top + dy - box.top - pad, r: r.right - dx - box.left + pad, b: r.bottom - dy - box.top + pad, soft };
     });
   return { W: box.width, H: box.height, T: box.width < 380 ? 58 : 66, blocks }; // tile >= 56px so a finger can grab it
 }
 
-// A free random spot that overlaps no block and no tile in `others`. A tile tilted
+// A random spot that overlaps no block and no tile in `others` (on very short screens
+// it may cover the mascot, see below). A tile tilted
 // up to 12° needs ~1.19x its size, so spacing and block checks use that grown box,
 // and two tiles of different sizes are compared centre to centre.
-function findSpot(L: NonNullable<ReturnType<typeof measure>>, others: Spot[], fallbackIndex: number) {
+function findSpot(L: NonNullable<ReturnType<typeof measure>>, others: Spot[]) {
   const { W, H, T, blocks } = L;
   const edge = 8;
   const bottomSafe = 16;
   const TILT = 1.19;
-  const free = (x: number, y: number, size: number, gap: number) => {
+  const hitsBlock = (x: number, y: number, size: number, withSoft: boolean) => {
     const grow = (size * (TILT - 1)) / 2;
-    if (blocks.some((k) => x - grow < k.r && x + size + grow > k.l && y - grow < k.b && y + size + grow > k.t)) return false;
+    return blocks.some((k) => (withSoft || !k.soft) && x - grow < k.r && x + size + grow > k.l && y - grow < k.b && y + size + grow > k.t);
+  };
+  // How far two tiles' boxes overlap (0 = apart by at least `gap`).
+  const crowd = (x: number, y: number, size: number, gap: number) => {
     const cx = x + size / 2;
     const cy = y + size / 2;
-    return !others.some((p) => {
+    let worst = 0;
+    for (const p of others) {
       const min = ((size + p.s) / 2) * TILT + gap;
-      return Math.abs(p.x + p.s / 2 - cx) < min && Math.abs(p.y + p.s / 2 - cy) < min;
-    });
+      const ox = min - Math.abs(p.x + p.s / 2 - cx);
+      const oy = min - Math.abs(p.y + p.s / 2 - cy);
+      if (ox > 0 && oy > 0) worst = Math.max(worst, Math.min(ox, oy));
+    }
+    return worst;
   };
+  const rand = (size: number) => ({
+    x: edge + Math.random() * Math.max(1, W - size - edge * 2),
+    y: edge + Math.random() * Math.max(1, H - size - edge - bottomSafe),
+  });
   let size = T * (0.9 + Math.random() * 0.2);
-  // Comfortable gap first; on crowded screens relax the gap, then shrink the tile a little.
-  for (let round = 0; round < 6; round++) {
-    const gap = Math.max(0, 8 - round * 3);
-    if (round >= 3) size = Math.max(48, size * 0.92);
-    for (let tries = 0; tries < 500; tries++) {
-      const x = edge + Math.random() * Math.max(1, W - size - edge * 2);
-      const y = edge + Math.random() * Math.max(1, H - size - edge - bottomSafe);
-      if (free(x, y, size, gap)) return { x, y, s: size, r: Math.random() * 24 - 12 };
+  // 1) Comfortable gap first; on crowded screens relax the gap, then shrink the tile.
+  // 2) Short screens: allow covering the mascot (a soft block) rather than another tile.
+  for (const withSoft of [true, false]) {
+    for (let round = 0; round < 6; round++) {
+      const gap = Math.max(0, 8 - round * 3);
+      if (round >= 3) size = Math.max(46, size * 0.92);
+      for (let tries = 0; tries < 400; tries++) {
+        const { x, y } = rand(size);
+        if (!hitsBlock(x, y, size, withSoft) && crowd(x, y, size, gap) === 0) return { x, y, s: size, r: Math.random() * 24 - 12 };
+      }
     }
   }
-  // Last resort on tiny screens: a row along the bottom edge.
-  return { x: edge + ((fallbackIndex * (W - size - edge * 2)) / 9), y: H - size - bottomSafe, s: size, r: Math.random() * 24 - 12 };
+  // 3) Last resort: the hard-block-free spot that overlaps other tiles the least.
+  let best = { ...rand(size), c: Infinity };
+  for (let tries = 0; tries < 1500; tries++) {
+    const { x, y } = rand(size);
+    if (hitsBlock(x, y, size, false)) continue;
+    const c = crowd(x, y, size, 0);
+    if (c < best.c) best = { x, y, c };
+  }
+  return { x: best.x, y: best.y, s: size, r: Math.random() * 24 - 12 };
 }
 
 function shuffled<T>(arr: T[]): T[] {
@@ -187,8 +209,8 @@ export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) 
     const prev = spotsRef.current;
     const next: Record<string, Spot> = {};
     const placed: Spot[] = [];
-    order.forEach((d, i) => {
-      const spot = { ...findSpot(L, placed, i), gen: (prev?.[d]?.gen ?? 0) + 1 };
+    order.forEach((d) => {
+      const spot = { ...findSpot(L, placed), gen: (prev?.[d]?.gen ?? 0) + 1 };
       next[d] = spot;
       if (isVisible(d, filled)) placed.push(spot);
     });
@@ -201,7 +223,7 @@ export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) 
     const cur = spotsRef.current;
     if (!L || !cur) return;
     const others = DIGITS.filter((o) => o !== d && isVisible(o, filled)).map((o) => cur[o]);
-    commitSpots({ ...cur, [d]: { ...findSpot(L, others, DIGITS.indexOf(d)), gen: cur[d].gen + 1 } });
+    commitSpots({ ...cur, [d]: { ...findSpot(L, others), gen: cur[d].gen + 1 } });
   };
 
   // New slot contents: digits whose count changed and are still in play respawn.
@@ -337,6 +359,7 @@ export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) 
         }}
         className="relative aspect-square w-[min(88vw,46vh)] max-w-full"
         data-block-inset="0.25,0.12"
+        data-block-soft="true"
         data-testid="gift-code-mascot" data-state={boxShakeRun ? 'shake' : 'idle'}>
         <GiftGlow />
         {boxShakeRun ? (
