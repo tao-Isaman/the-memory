@@ -65,7 +65,13 @@ function measure(scene: HTMLElement | null, blockEls: (HTMLElement | null)[]) {
     .filter((el): el is HTMLElement => !!el)
     .map((el) => {
       const r = el.getBoundingClientRect();
-      return { l: r.left - box.left - pad, t: r.top - box.top - pad, r: r.right - box.left + pad, b: r.bottom - box.top + pad };
+      // data-block-inset="x,y": only the inner part blocks tiles. Used for the mascot,
+      // which is as big as on the intro (boss 2026-12-09): tiles may sit over its arms
+      // and edges, never over its face, so the sides stay a hiding ground.
+      const [ix, iy] = (el.dataset.blockInset ?? '0,0').split(',').map(Number);
+      const dx = r.width * (ix || 0);
+      const dy = r.height * (iy || 0);
+      return { l: r.left + dx - box.left - pad, t: r.top + dy - box.top - pad, r: r.right - dx - box.left + pad, b: r.bottom - dy - box.top + pad };
     });
   return { W: box.width, H: box.height, T: box.width < 380 ? 58 : 66, blocks }; // tile >= 56px so a finger can grab it
 }
@@ -330,6 +336,7 @@ export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) 
           blockRefs.current[1] = el;
         }}
         className="relative aspect-square w-[min(88vw,46vh)] max-w-full"
+        data-block-inset="0.25,0.12"
         data-testid="gift-code-mascot" data-state={boxShakeRun ? 'shake' : 'idle'}>
         <GiftGlow />
         {boxShakeRun ? (
