@@ -96,7 +96,8 @@ export async function POST(request: NextRequest) {
         stripe_payment_intent_id: paymentIntentId || null,
         paid_at: new Date().toISOString(),
       })
-      .eq('id', memoryId);
+      .eq('id', memoryId)
+      .is('paid_at', null); // never re-stamp paid_at on a revisit/retry (keeps sales counts true)
 
     if (error) {
       console.error('Error updating memory:', error);

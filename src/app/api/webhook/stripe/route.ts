@@ -130,7 +130,8 @@ async function activateMemory(
       paid_at: new Date().toISOString(),
       ...utmColsFromMetadata(session.metadata),
     })
-    .eq('id', memoryId);
+    .eq('id', memoryId)
+    .is('paid_at', null); // never re-stamp paid_at on a revisit/retry (keeps sales counts true)
 
   if (error) {
     console.error('Error activating memory:', error);
