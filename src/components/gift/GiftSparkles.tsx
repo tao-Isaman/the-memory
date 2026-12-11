@@ -17,11 +17,11 @@ interface Spot {
 
 // Positions are % of the box container (512×656 frame), clustered around the lid opening.
 const SPOTS: Spot[] = [
-  { left: '8%', top: '30%', size: '22%', delayMs: 0 },
-  { left: '72%', top: '24%', size: '26%', delayMs: 120 },
-  { left: '40%', top: '6%', size: '18%', delayMs: 240 },
-  { left: '80%', top: '52%', size: '16%', delayMs: 360 },
-  { left: '2%', top: '58%', size: '15%', delayMs: 480 },
+  { left: '-4%', top: '24%', size: '34%', delayMs: 0 },
+  { left: '66%', top: '16%', size: '38%', delayMs: 120 },
+  { left: '34%', top: '-2%', size: '30%', delayMs: 240 },
+  { left: '74%', top: '48%', size: '28%', delayMs: 360 },
+  { left: '-2%', top: '54%', size: '26%', delayMs: 480 },
 ];
 
 function Twinkle({ spot, startMs }: { spot: Spot; startMs: number }) {
