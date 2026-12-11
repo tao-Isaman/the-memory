@@ -7,6 +7,7 @@ import { trackEvent } from '@/lib/analytics';
 import { todayCode, todayCodeHint, effectForDate } from '@/lib/gift/date';
 import { GIFT_IMAGES, GIFT_AUDIO, GIFT_BACKGROUNDS, GIFT_CONFETTI } from '@/lib/gift/assets';
 import GiftGlow from './GiftGlow';
+import GiftSparkles from './GiftSparkles';
 import GiftConfetti from './GiftConfetti';
 import { spriteFrameStyle } from '@/lib/gift/sprite';
 import { setGiftCtx, giftCreateUrl } from '@/lib/gift/funnel';
@@ -210,6 +211,8 @@ export default function GiftGame() {
               ) : (
                 <GiftSprite asset={GIFT_IMAGES.boxOpen} onDone={onLidDone} label="กล่องของขวัญกำลังเปิด" className="relative h-full w-full drop-shadow-2xl" />
               )}
+              {/* G-05 sparkles: start as the lid pops (~frame 4 of the 10fps lid strip). */}
+              <GiftSparkles startMs={400} />
             </div>
             <div className="w-full rounded-3xl bg-[#2a1140]/55 px-5 py-4 backdrop-blur-sm">
               <p className="text-sm text-white/90">ของขวัญนี้ถึง</p>
