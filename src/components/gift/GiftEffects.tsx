@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { GiftEffect } from '@/lib/gift/date';
+import { GIFT_SNOWFLAKES } from '@/lib/gift/assets';
 
 // Lightweight celebratory overlay for the gift reveal. Snow is pure CSS
 // (cheap, no canvas); fireworks is a small self-contained canvas loop. Both are
@@ -13,7 +14,8 @@ function Snow() {
   const [flakes] = useState(() =>
     Array.from({ length: 40 }, (_, i) => ({
       left: Math.random() * 100,
-      size: 8 + Math.random() * 16,
+      size: 14 + Math.random() * 20,
+      art: (Math.random() * GIFT_SNOWFLAKES.length) | 0,
       delay: Math.random() * 6,
       dur: 6 + Math.random() * 6,
       drift: (Math.random() * 2 - 1) * 40,
@@ -23,20 +25,24 @@ function Snow() {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden" style={{ zIndex: 5 }}>
       {flakes.map((f) => (
-        <span
+        // eslint-disable-next-line @next/next/no-img-element -- tiny decorative sprite, many instances
+        <img
           key={f.key}
-          className="absolute top-[-10%] text-white"
+          src={GIFT_SNOWFLAKES[f.art].file}
+          alt=""
+          width={f.size}
+          height={f.size}
+          className="absolute top-[-10%]"
           style={{
             left: `${f.left}%`,
-            fontSize: f.size,
+            width: f.size,
+            height: f.size,
             // CSS custom props consumed by the keyframes below.
             ['--drift' as string]: `${f.drift}px`,
             animation: `giftSnowFall ${f.dur}s linear ${f.delay}s infinite`,
-            opacity: 0.85,
+            opacity: 0.9,
           }}
-        >
-          ❄
-        </span>
+        />
       ))}
       <style>{`@keyframes giftSnowFall{0%{transform:translate(0,0) rotate(0);opacity:0}10%{opacity:.9}100%{transform:translate(var(--drift),110vh) rotate(360deg);opacity:.9}}`}</style>
     </div>
