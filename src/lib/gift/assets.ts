@@ -36,7 +36,8 @@ export const GIFT_IMAGES = {
   boxShake: { file: '/gift/box-shake.webp', w: 512, h: 512, frames: 10, fps: 8, desc: 'น้องปูสั่น/หน้าหยี 10 เฟรม (art น้องหลิว 2026-12-01, sprite แนวนอนโปร่งใส) — เล่นตอนใส่รหัสผิด' },
   ribbon: { file: '/gift/ribbon.webp', w: 512, h: 512, frames: 7, desc: 'น้องปูคลายโบว์ 7 เฟรม (art น้องหลิว 2026-12-02, sprite แนวนอนโปร่งใส รวมตัวกล่องแล้ว) — ฉากแกะ: แตะ 1 ครั้ง = เลื่อน 1 เฟรม' },
   wrap: { file: '/gift/wrap.svg', w: 512, h: 512, frames: 1, desc: '(เลิกใช้) ตอนนี้ "wrap" = พลุกระดาษ ดู GIFT_CONFETTI' },
-  boxOpen: { file: '/gift/box-open.svg', w: 512, h: 512, frames: 1, fps: 12, desc: 'กล่องเปิด/ฝาเด้ง 4–6 เฟรม — ฉากเซอร์ไพรส์' },
+  // G-05 art น้องหลิว 2026-12-11: 8 frames 786×786 → cropped to 512 wide (same box scale/position as ribbon) × 656 tall for the flying lid.
+  boxOpen: { file: '/gift/box-open.webp', w: 512, h: 656, frames: 8, fps: 10, desc: 'น้องปูเปิดฝา 8 เฟรม (ยุบตัว→ฝาเด้ง→แสงออก) — เล่น 1 รอบตอนเข้าฉากเซอร์ไพรส์ แล้วค้างเฟรมสุดท้าย' },
   sparkle: { file: '/gift/sparkle.svg', w: 128, h: 128, frames: 1, fps: 12, desc: 'ประกายดาว 4 เฟรม — เอฟเฟกต์ตอนเปิด' },
 } as const satisfies Record<string, GiftImageAsset>;
 export type GiftImageKey = keyof typeof GIFT_IMAGES;

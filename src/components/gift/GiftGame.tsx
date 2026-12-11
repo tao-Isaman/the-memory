@@ -12,6 +12,7 @@ import { spriteFrameStyle } from '@/lib/gift/sprite';
 import { setGiftCtx, giftCreateUrl } from '@/lib/gift/funnel';
 import GiftCodeScene from './GiftCodeScene';
 import GiftEffects from './GiftEffects';
+import GiftSprite from './GiftSprite';
 
 type Scene = 'intro' | 'unwrap' | 'code' | 'reveal';
 
@@ -28,6 +29,8 @@ export default function GiftGame() {
   const [nameInput, setNameInput] = useState('');
   const name = nameInput.trim() || DEFAULT_NAME;
   const [taps, setTaps] = useState(0);
+  const [lidOpen, setLidOpen] = useState(false);
+  const onLidDone = useCallback(() => setLidOpen(true), []);
   const [soundOn, setSoundOn] = useState(true);
 
   const code = useMemo(() => todayCode(), []);
@@ -165,6 +168,7 @@ export default function GiftGame() {
             >
               <GiftGlow />
               {GIFT_CONFETTI.map((c) => <link key={c.file} rel="preload" as="image" href={c.file} />)}
+              <link rel="preload" as="image" href={GIFT_IMAGES.boxOpen.file} />
               {/* น้องปูคลายโบว์: ribbon sprite strip, frame = number of taps so far */}
               <div
                 role="img"
@@ -192,16 +196,20 @@ export default function GiftGame() {
             <button type="button" onClick={toggleSound} aria-label={soundOn ? 'ปิดเสียงเพลง' : 'เปิดเสียงเพลง'} className="absolute right-4 top-4 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-lg backdrop-blur">
               {soundOn ? '🔊' : '🔇'}
             </button>
-            {/* Opened box = น้องปู with the bow fully undone (last ribbon frame) until the
-                lid-open animation (G-02) is delivered; replaces the box-open.svg placeholder. */}
-            <div className="relative aspect-square w-[min(60vw,30vh)] max-w-full">
+            {/* น้องปูเปิดฝา (G-05): play the lid-pop strip once, then hold the last (open, glowing) frame.
+                Frames are 512 wide like the ribbon strip but taller (656) so the flying lid isn't clipped. */}
+            <div className="relative w-[min(60vw,30vh)] max-w-full" style={{ aspectRatio: `${GIFT_IMAGES.boxOpen.w} / ${GIFT_IMAGES.boxOpen.h}` }}>
               <GiftGlow />
-              <div
-                role="img"
-                aria-label="กล่องของขวัญเปิดแล้ว"
-                className="relative h-full w-full bg-no-repeat drop-shadow-2xl"
-                style={{ backgroundImage: `url(${GIFT_IMAGES.ribbon.file})`, ...spriteFrameStyle(GIFT_IMAGES.ribbon, GIFT_IMAGES.ribbon.frames - 1) }}
-              />
+              {lidOpen ? (
+                <div
+                  role="img"
+                  aria-label="กล่องของขวัญเปิดแล้ว"
+                  className="relative h-full w-full bg-no-repeat drop-shadow-2xl"
+                  style={{ backgroundImage: `url(${GIFT_IMAGES.boxOpen.file})`, ...spriteFrameStyle(GIFT_IMAGES.boxOpen, GIFT_IMAGES.boxOpen.frames - 1) }}
+                />
+              ) : (
+                <GiftSprite asset={GIFT_IMAGES.boxOpen} onDone={onLidDone} label="กล่องของขวัญกำลังเปิด" className="relative h-full w-full drop-shadow-2xl" />
+              )}
             </div>
             <div className="w-full rounded-3xl bg-[#2a1140]/55 px-5 py-4 backdrop-blur-sm">
               <p className="text-sm text-white/90">ของขวัญนี้ถึง</p>
