@@ -79,8 +79,12 @@ export const GIFT_FRAMES: GiftImageAsset[] = Array.from({ length: 12 }, (_, i) =
 }));
 
 // Particle sprites (optional — the effect falls back to ❄ / drawn dots).
+// G-05 snowflakes (art: น้องหลิว 2026-12-11): 3 designs, 128×128, picked at random per flake.
+export const GIFT_SNOWFLAKES: GiftImageAsset[] = [1, 2, 3].map((n) => ({
+  file: `/gift/snowflake-${n}.webp`, w: 128, h: 128, frames: 1, desc: `เกล็ดหิมะแบบที่ ${n} (น้องหลิว)`,
+}));
+
 export const GIFT_PARTICLES = {
-  snowflake: { file: '/gift/snowflake.png', w: 64, h: 64, frames: 1, desc: 'เกล็ดหิมะ (ไม่มี = ใช้ ❄)' },
   firework: { file: '/gift/firework.png', w: 64, h: 64, frames: 1, desc: 'พลุ/ประกาย (ไม่มี = ใช้จุดวาด)' },
 } as const satisfies Record<string, GiftImageAsset>;
 
