@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { GiftEffect } from '@/lib/gift/date';
-import { GIFT_SNOWFLAKES } from '@/lib/gift/assets';
+import { GIFT_PARTICLES, GIFT_SNOWFLAKES } from '@/lib/gift/assets';
 
 // Lightweight celebratory overlay for the gift reveal. Snow is pure CSS
 // (cheap, no canvas); fireworks is a small self-contained canvas loop. Both are
@@ -49,6 +49,24 @@ function Snow() {
   );
 }
 
+const FIREWORK_COLORS = ['#ffd369', '#ff6b6b', '#4ecdc4', '#c084fc', '#ffffff', '#ff9ecf'];
+
+/** The white firework strip recoloured once per colour (canvas `source-atop`), keeping a little
+ *  of the white so the burst core still glows. */
+function tintStrip(img: HTMLImageElement, color: string): HTMLCanvasElement {
+  const c = document.createElement('canvas');
+  c.width = img.naturalWidth;
+  c.height = img.naturalHeight;
+  const g = c.getContext('2d');
+  if (!g) return c;
+  g.drawImage(img, 0, 0);
+  g.globalCompositeOperation = 'source-atop';
+  g.globalAlpha = color === '#ffffff' ? 0 : 0.82;
+  g.fillStyle = color;
+  g.fillRect(0, 0, c.width, c.height);
+  return c;
+}
+
 function Fireworks() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -64,18 +82,35 @@ function Fireworks() {
     };
     window.addEventListener('resize', onResize);
 
+    // Sprite bursts (art: น้องหลิว). Until the strip loads — or if it fails — the drawn-dot
+    // bursts below are used, so the reveal never looks empty.
+    const art = GIFT_PARTICLES.firework;
+    let strips: HTMLCanvasElement[] = [];
+    const img = new Image();
+    img.onload = () => {
+      strips = FIREWORK_COLORS.map((c) => tintStrip(img, c));
+    };
+    img.src = art.file;
+    const frameMs = 1000 / (art.fps ?? 14);
+
+    type S = { x: number; y: number; size: number; strip: number; born: number };
     type P = { x: number; y: number; vx: number; vy: number; life: number; color: string };
+    let sprites: S[] = [];
     let particles: P[] = [];
-    const colors = ['#ffd369', '#ff6b6b', '#4ecdc4', '#c084fc', '#ffffff'];
-    const burst = () => {
-      const cx = w * (0.2 + Math.random() * 0.6);
-      const cy = h * (0.15 + Math.random() * 0.35);
-      const color = colors[(Math.random() * colors.length) | 0];
+    const burst = (now: number) => {
+      const cx = w * (0.15 + Math.random() * 0.7);
+      const cy = h * (0.1 + Math.random() * 0.4);
+      const ci = (Math.random() * FIREWORK_COLORS.length) | 0;
+      if (strips.length) {
+        const size = Math.min(w, h) * (0.35 + Math.random() * 0.3);
+        sprites.push({ x: cx, y: cy, size, strip: ci, born: now });
+        return;
+      }
       const n = 28;
       for (let i = 0; i < n; i++) {
         const a = (Math.PI * 2 * i) / n;
         const sp = 1.5 + Math.random() * 2.5;
-        particles.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, color });
+        particles.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, color: FIREWORK_COLORS[ci] });
       }
     };
 
@@ -86,11 +121,16 @@ function Fireworks() {
       const dt = now - last;
       last = now;
       acc += dt;
-      if (acc > 650) {
+      if (acc > 700) {
         acc = 0;
-        burst();
+        burst(now);
       }
       ctx.clearRect(0, 0, w, h);
+      sprites = sprites.filter((s) => (now - s.born) / frameMs < art.frames);
+      for (const s of sprites) {
+        const f = Math.floor((now - s.born) / frameMs);
+        ctx.drawImage(strips[s.strip], f * art.w, 0, art.w, art.h, s.x - s.size / 2, s.y - s.size / 2, s.size, s.size);
+      }
       particles = particles.filter((p) => p.life > 0);
       for (const p of particles) {
         p.x += p.vx;
@@ -107,11 +147,12 @@ function Fireworks() {
       ctx.globalAlpha = 1;
       raf = requestAnimationFrame(loop);
     };
-    burst();
+    burst(performance.now());
     raf = requestAnimationFrame(loop);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', onResize);
+      img.onload = null;
     };
   }, []);
   return <canvas ref={canvasRef} aria-hidden className="pointer-events-none fixed inset-0" style={{ zIndex: 5 }} />;
