@@ -84,8 +84,10 @@ export const GIFT_SNOWFLAKES: GiftImageAsset[] = [1, 2, 3].map((n) => ({
   file: `/gift/snowflake-${n}.webp`, w: 128, h: 128, frames: 1, desc: `เกล็ดหิมะแบบที่ ${n} (น้องหลิว)`,
 }));
 
+// G-05 firework art น้องหลิว 2026-12-14: one round burst, 9 frames 256×256 (her frame 9 was not in
+// the folder; 1–8 + 10 flow fine), white art → GiftEffects tints each burst a random colour.
 export const GIFT_PARTICLES = {
-  firework: { file: '/gift/firework.png', w: 64, h: 64, frames: 1, desc: 'พลุ/ประกาย (ไม่มี = ใช้จุดวาด)' },
+  firework: { file: '/gift/firework.webp', w: 256, h: 256, frames: 9, fps: 14, desc: 'พลุแตกวงกลม 9 เฟรม สีขาว (โค้ดย้อมสี/สุ่มตำแหน่ง/ขนาด) — ไม่มีไฟล์ = ใช้จุดวาด' },
 } as const satisfies Record<string, GiftImageAsset>;
 
 // UI chrome. Buttons are 9-slice (keep the art's corners crisp when stretched).
