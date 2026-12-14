@@ -156,7 +156,8 @@ function Fireworks() {
       img.onload = null;
     };
   }, []);
-  return <canvas ref={canvasRef} aria-hidden className="pointer-events-none fixed inset-0" style={{ zIndex: 5 }} />;
+  // In front of the box/UI (z-10), like the sparkles (Liu 2026-12-14); pointer-events none so taps pass through.
+  return <canvas ref={canvasRef} aria-hidden className="pointer-events-none fixed inset-0" style={{ zIndex: 15 }} />;
 }
 
 export default function GiftEffects({ kind }: { kind: GiftEffect }) {
