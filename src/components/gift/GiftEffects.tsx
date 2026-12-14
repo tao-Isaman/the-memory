@@ -98,11 +98,12 @@ function Fireworks() {
     let sprites: S[] = [];
     let particles: P[] = [];
     const burst = (now: number) => {
-      const cx = w * (0.15 + Math.random() * 0.7);
-      const cy = h * (0.1 + Math.random() * 0.4);
+      // Liu's layout (2026-12-14 mockup): small bursts up in the sky band above the box.
+      const cx = w * (0.08 + Math.random() * 0.84);
+      const cy = h * (0.04 + Math.random() * 0.2);
       const ci = (Math.random() * FIREWORK_COLORS.length) | 0;
       if (strips.length) {
-        const size = Math.min(w, h) * (0.35 + Math.random() * 0.3);
+        const size = Math.min(w, h) * (0.16 + Math.random() * 0.14);
         sprites.push({ x: cx, y: cy, size, strip: ci, born: now });
         return;
       }
@@ -121,7 +122,7 @@ function Fireworks() {
       const dt = now - last;
       last = now;
       acc += dt;
-      if (acc > 700) {
+      if (acc > (strips.length ? 320 : 700)) {
         acc = 0;
         burst(now);
       }
