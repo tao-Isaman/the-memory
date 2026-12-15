@@ -53,7 +53,7 @@ const FIREWORK_COLORS = ['#ffd369', '#ff6b6b', '#4ecdc4', '#c084fc', '#ffffff', 
 
 // Dark outline round each burst so it still reads on the light, snowy backgrounds
 // (boss + Liu 2026-12-15: "พลุบนฉากขาวไม่ชัด" → "ลองใส่ขอบสีเข้มรอบพลุ").
-const FIREWORK_OUTLINE = '#2a1140';
+const FIREWORK_OUTLINE = '#6b4530'; // warm dark brown (Liu: brown, lighter than the purple)
 const FIREWORK_OUTLINE_PX = 3; // in the 256px art; scales with the burst
 
 /** The white firework strip recoloured once per colour (canvas `source-atop`), keeping a little
