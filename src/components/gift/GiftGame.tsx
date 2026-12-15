@@ -57,15 +57,18 @@ export default function GiftGame() {
   };
 
   // Unwrap taps.
+  // Counted in a ref so the side effects run once: taps after the bow is fully
+  // loosened (while the scene waits to switch) do nothing, and nothing runs inside a
+  // state updater (React may call updaters twice).
+  const tapsRef = useRef(0);
   const tapUnwrap = () => {
-    setTaps((t) => {
-      const n = t + 1;
-      if (n >= UNWRAP_TAPS) {
-        trackEvent('gift_unwrap_done', { src });
-        setTimeout(() => go('code'), 1400);
-      }
-      return n;
-    });
+    if (tapsRef.current >= UNWRAP_TAPS) return;
+    const n = (tapsRef.current += 1);
+    setTaps(n);
+    if (n === UNWRAP_TAPS) {
+      trackEvent('gift_unwrap_done', { src });
+      setTimeout(() => go('code'), 1400);
+    }
   };
 
   const onSolved = useCallback(() => {
