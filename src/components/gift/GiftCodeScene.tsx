@@ -4,6 +4,9 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { GIFT_CODE, GIFT_DIGITS, GIFT_FRAMES, GIFT_IMAGES } from '@/lib/gift/assets';
 import GiftSprite from './GiftSprite';
 import GiftGlow from './GiftGlow';
+import GiftSparkles from './GiftSparkles';
+import GiftBurst from './GiftBurst';
+import { spriteFrameStyle } from '@/lib/gift/sprite';
 
 // Scene 2: drag digit tiles into six slots to enter today's date code.
 // Drag uses Pointer Events + setPointerCapture, so one code path handles touch,
@@ -20,13 +23,23 @@ import GiftGlow from './GiftGlow';
 // scattered at random over the background (a new layout every visit), placed only in
 // free space — never over the hint card, the mascot or the slots — so the player has
 // to look around the scene to find each number.
+//
+// Opening in place (น้องหลิว 2026-12-15): on the right code, everything but น้องปู fades
+// out and the lid-pop strip plays in the SAME box (same spot, same size) with sparkles
+// and a surprise burst; HOLD_AFTER_LID_MS after the strip ends, onOpened() moves on to
+// the card screen.
 
 interface Props {
   code: string; // 6 digits
   hint: string; // e.g. "23 / 11 / 69"
   onSolved: () => void;
+  /** The lid animation has played (plus a short hold): time for the card screen. */
+  onOpened: () => void;
   onWrong: (attempt: number) => void;
 }
+
+// After the lid strip ends, let the burst + sparkles play a moment before the card.
+const HOLD_AFTER_LID_MS = 1400;
 
 const DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
@@ -166,7 +179,15 @@ function DigitTile({ digit, frame, className, style }: { digit: string; frame?: 
   );
 }
 
-export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) {
+export default function GiftCodeScene({ code, hint, onSolved, onOpened, onWrong }: Props) {
+  const [opening, setOpening] = useState(false);
+  const [lidDone, setLidDone] = useState(false);
+  const onLidDone = useCallback(() => setLidDone(true), []);
+  useEffect(() => {
+    if (!lidDone) return;
+    const t = setTimeout(onOpened, HOLD_AFTER_LID_MS);
+    return () => clearTimeout(t);
+  }, [lidDone, onOpened]);
   const [slots, setSlots] = useState<(string | null)[]>(() => Array(6).fill(null));
   const [drag, setDrag] = useState<{ digit: string; x: number; y: number } | null>(null);
   // Random frame per digit, chosen once per visit on the client (not during SSR,
@@ -295,6 +316,8 @@ export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) 
     const entered = slots.join('');
     if (entered === code) {
       solvedRef.current = true;
+      setDrag(null);
+      setOpening(true);
       onSolved();
       return;
     }
@@ -332,7 +355,7 @@ export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) 
         }}
         // Hint card art (น้องหลิว 2026-12-08): red snow-edged sign with a green bow.
         // Stretched to fit the text; padding keeps the text inside the red area.
-        className="relative z-10 w-full max-w-[24rem] bg-[length:100%_100%] bg-no-repeat px-[16%] pb-[19%] pt-[7%] text-center [text-shadow:0_1px_2px_rgba(90,0,10,0.6)]"
+        className={`relative z-10 w-full max-w-[24rem] bg-[length:100%_100%] bg-no-repeat px-[16%] pb-[19%] pt-[7%] text-center transition-opacity duration-500 [text-shadow:0_1px_2px_rgba(90,0,10,0.6)] ${opening ? 'pointer-events-none opacity-0' : ''}`}
         style={{ backgroundImage: `url(${GIFT_CODE.hintCard.file})` }}
       >
         {/* Calendar sticker tilted on the card's top-right corner (น้องหลิว's layout 2026-12-08). */}
@@ -361,9 +384,26 @@ export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) 
         className="relative aspect-square w-[min(88vw,46vh)] max-w-full"
         data-block-inset="0.25,0.12"
         data-block-soft="true"
-        data-testid="gift-code-mascot" data-state={boxShakeRun ? 'shake' : 'idle'}>
+        data-testid="gift-code-mascot" data-state={opening ? (lidDone ? 'open' : 'opening') : boxShakeRun ? 'shake' : 'idle'}>
         <GiftGlow />
-        {boxShakeRun ? (
+        {opening ? (
+          // The lid strip is 512×656: same box scale as the 512×512 idle art plus room for
+          // the flying lid above, so it is bottom-aligned and grows upwards.
+          <div className="absolute inset-x-0 bottom-0" style={{ height: `${(GIFT_IMAGES.boxOpen.h / GIFT_IMAGES.boxOpen.w) * 100}%` }}>
+            {lidDone ? (
+              <div
+                role="img"
+                aria-label="กล่องของขวัญเปิดแล้ว"
+                className="relative h-full w-full bg-no-repeat drop-shadow-2xl"
+                style={{ backgroundImage: `url(${GIFT_IMAGES.boxOpen.file})`, ...spriteFrameStyle(GIFT_IMAGES.boxOpen, GIFT_IMAGES.boxOpen.frames - 1) }}
+              />
+            ) : (
+              <GiftSprite asset={GIFT_IMAGES.boxOpen} onDone={onLidDone} label="กล่องของขวัญกำลังเปิด" className="relative h-full w-full drop-shadow-2xl" />
+            )}
+            {/* G-05 sparkles: start as the lid pops (~frame 4 of the 10fps lid strip). */}
+            <GiftSparkles startMs={400} />
+          </div>
+        ) : boxShakeRun ? (
           <GiftSprite
             key={boxShakeRun}
             asset={GIFT_IMAGES.boxShake}
@@ -375,12 +415,14 @@ export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) 
           // eslint-disable-next-line @next/next/no-img-element
           <img src={GIFT_IMAGES.boxClosed.file} alt="น้องปู" className="relative h-full w-full object-contain drop-shadow-2xl" />
         )}
-        {/* Preload the sheet so the first miss has no blank frame. */}
+        {opening && <GiftBurst />}
+        {/* Preload the sheets so the first miss / the opening has no blank frame. */}
         <link rel="preload" as="image" href={GIFT_IMAGES.boxShake.file} />
+        <link rel="preload" as="image" href={GIFT_IMAGES.boxOpen.file} />
       </div>
 
       {/* Slots + their helper note stay together */}
-      <div className="flex flex-col items-center gap-2">
+      <div className={`flex flex-col items-center gap-2 transition-opacity duration-500 ${opening ? 'pointer-events-none opacity-0' : ''}`}>
       <div
         ref={(el) => {
           blockRefs.current[2] = el;
@@ -444,7 +486,7 @@ export default function GiftCodeScene({ code, hint, onSolved, onWrong }: Props) 
       {spots &&
         DIGITS.map((d, i) => {
           const p = spots[d];
-          if (!p || !isVisible(d, slots)) return null;
+          if (!p || opening || !isVisible(d, slots)) return null;
           return (
             <button
               key={`${d}-${p.gen}`}
