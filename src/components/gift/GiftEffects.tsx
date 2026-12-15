@@ -56,6 +56,17 @@ const FIREWORK_COLORS = ['#ffd369', '#ff6b6b', '#4ecdc4', '#c084fc', '#ffffff', 
 const FIREWORK_OUTLINE = '#6b4530'; // warm dark brown (Liu: brown, lighter than the purple)
 const FIREWORK_OUTLINE_PX = 3; // in the 256px art; scales with the burst
 
+/** Outline colour for a burst. Default: the brown above. `?outline=tint` (Liu's second option to
+ *  compare): a darker shade of the burst's own colour (white bursts keep the brown). */
+function outlineFor(color: string): string {
+  const mode = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('outline') : null;
+  if (mode !== 'tint' || color === '#ffffff') return FIREWORK_OUTLINE;
+  const n = parseInt(color.slice(1), 16);
+  const k = 0.55; // keep 55% of each channel = clearly darker, same hue
+  const ch = (v: number) => Math.round(v * k).toString(16).padStart(2, '0');
+  return `#${ch((n >> 16) & 255)}${ch((n >> 8) & 255)}${ch(n & 255)}`;
+}
+
 /** The white firework strip recoloured once per colour (canvas `source-atop`), keeping a little
  *  of the white so the burst core still glows, then laid over a dark outline. */
 function tintStrip(img: HTMLImageElement, color: string): HTMLCanvasElement {
@@ -80,7 +91,7 @@ function tintStrip(img: HTMLImageElement, color: string): HTMLCanvasElement {
   if (!s) return tinted;
   s.drawImage(img, 0, 0);
   s.globalCompositeOperation = 'source-in';
-  s.fillStyle = FIREWORK_OUTLINE;
+  s.fillStyle = outlineFor(color);
   s.fillRect(0, 0, W, H);
 
   const out = document.createElement('canvas');
