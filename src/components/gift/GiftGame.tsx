@@ -5,17 +5,19 @@ import { useSearchParams } from 'next/navigation';
 import { useRouter } from '@/i18n/navigation';
 import { trackEvent } from '@/lib/analytics';
 import { todayCode, todayCodeHint, effectForDate } from '@/lib/gift/date';
-import { GIFT_IMAGES, GIFT_AUDIO, GIFT_BACKGROUNDS, GIFT_CONFETTI } from '@/lib/gift/assets';
+import { GIFT_IMAGES, GIFT_AUDIO, GIFT_BACKGROUNDS, GIFT_CARD_BGS, GIFT_CONFETTI } from '@/lib/gift/assets';
+import { cardBgFromParam } from '@/lib/gift/card';
 import GiftGlow from './GiftGlow';
-import GiftSparkles from './GiftSparkles';
 import GiftConfetti from './GiftConfetti';
+import GiftCardEditor from './card/GiftCardEditor';
 import { spriteFrameStyle } from '@/lib/gift/sprite';
 import { setGiftCtx, giftCreateUrl } from '@/lib/gift/funnel';
 import GiftCodeScene from './GiftCodeScene';
 import GiftEffects from './GiftEffects';
-import GiftSprite from './GiftSprite';
 
-type Scene = 'intro' | 'unwrap' | 'code' | 'reveal';
+// intro → unwrap → code (น้องปู opens in place on the right code) → card (decorate the
+// card + the CTA into The Memory). The old reveal scene is folded into the card screen.
+type Scene = 'intro' | 'unwrap' | 'code' | 'card';
 
 // One tap = one ribbon frame: frame 0 is the tied bow, the last frame is fully loosened.
 const UNWRAP_TAPS = Math.max(1, GIFT_IMAGES.ribbon.frames - 1);
@@ -30,8 +32,8 @@ export default function GiftGame() {
   const [nameInput, setNameInput] = useState('');
   const name = nameInput.trim() || DEFAULT_NAME;
   const [taps, setTaps] = useState(0);
-  const [lidOpen, setLidOpen] = useState(false);
-  const onLidDone = useCallback(() => setLidOpen(true), []);
+  // The right code was entered: the lid is opening (snow/fireworks start with the surprise).
+  const [opening, setOpening] = useState(false);
   const [soundOn, setSoundOn] = useState(true);
 
   const code = useMemo(() => todayCode(), []);
@@ -42,6 +44,8 @@ export default function GiftGame() {
     () => (themeParam === 'newyear' ? 'fireworks' : themeParam === 'christmas' ? 'snow' : effectForDate()),
     [themeParam],
   );
+  // `?card=1..4` opens the card on that G05 design (the picker can still change it).
+  const initialCardBg = useMemo(() => cardBgFromParam(params.get('card'), GIFT_CARD_BGS.length), [params]);
   const audioRef = useRef<HTMLAudioElement>(null);
 
   const go = useCallback((s: Scene) => setScene(s), []);
@@ -64,9 +68,15 @@ export default function GiftGame() {
     });
   };
 
-  // Reveal → play music + track.
+  const onSolved = useCallback(() => {
+    trackEvent('gift_code_done', { src });
+    setOpening(true);
+  }, [src]);
+  const onOpened = useCallback(() => go('card'), [go]);
+
+  // Card screen (box opened) → play music + track.
   useEffect(() => {
-    if (scene !== 'reveal') return;
+    if (scene !== 'card') return;
     trackEvent('gift_open_done', { src });
     const a = audioRef.current;
     if (a && soundOn) {
@@ -97,6 +107,8 @@ export default function GiftGame() {
     router.push(giftCreateUrl({ name, src }));
   };
 
+  const onCardSaved = useCallback((bg: number) => trackEvent('gift_card_saved', { src, card: bg }), [src]);
+
   const shareGame = async () => {
     trackEvent('gift_share_click', { src });
     const url = typeof window !== 'undefined' ? window.location.href : '';
@@ -115,7 +127,7 @@ export default function GiftGame() {
     <div
       className="fixed inset-0 overflow-hidden bg-cover bg-center text-white select-none [text-shadow:0_1px_2px_rgba(74,25,66,0.95),0_0_12px_rgba(74,25,66,0.8)]"
       style={{
-        touchAction: scene === 'code' ? 'none' : 'auto',
+        touchAction: scene === 'code' || scene === 'card' ? 'none' : 'auto',
         // Festive background by date; the gradient stays underneath as the fallback while/if the image is missing.
         backgroundImage: `url(${(effect === 'fireworks' ? GIFT_BACKGROUNDS.newyear : GIFT_BACKGROUNDS.christmas).file}), linear-gradient(to bottom, #1a1140, #2a1a4a, #0b1230)`,
       }}
@@ -123,8 +135,8 @@ export default function GiftGame() {
       {/* Paper confetti drifting in the background on every scene (behind the UI, z-0). */}
       <GiftConfetti />
 
-      {/* Reveal background effect */}
-      {scene === 'reveal' && <GiftEffects kind={effect} />}
+      {/* Snow / fireworks from the moment the box opens, behind the card. */}
+      {(opening || scene === 'card') && <GiftEffects kind={effect} />}
 
       <div className="relative z-10 mx-auto flex h-full max-w-md flex-col">
         {/* ---------- INTRO ----------
@@ -190,50 +202,23 @@ export default function GiftGame() {
 
         {/* ---------- CODE ---------- */}
         {scene === 'code' && (
-          <GiftCodeScene code={code} hint={hint} onSolved={() => { trackEvent('gift_code_done', { src }); go('reveal'); }} onWrong={() => {}} />
+          <GiftCodeScene code={code} hint={hint} onSolved={onSolved} onOpened={onOpened} onWrong={() => {}} />
         )}
 
-        {/* ---------- REVEAL + CTA ---------- */}
-        {scene === 'reveal' && (
-          <div className="flex h-full flex-col items-center justify-center gap-5 px-6 text-center">
-            <button type="button" onClick={toggleSound} aria-label={soundOn ? 'ปิดเสียงเพลง' : 'เปิดเสียงเพลง'} className="absolute right-4 top-4 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-lg backdrop-blur">
-              {soundOn ? '🔊' : '🔇'}
-            </button>
-            {/* น้องปูเปิดฝา (G-05): play the lid-pop strip once, then hold the last (open, glowing) frame.
-                Frames are 512 wide like the ribbon strip but taller (656) so the flying lid isn't clipped.
-                Width ≈ the mascot size used on every scene (42vh, not 46vh, so the taller frame + card fit). */}
-            <div className="relative w-[min(88vw,42vh)] max-w-full" style={{ aspectRatio: `${GIFT_IMAGES.boxOpen.w} / ${GIFT_IMAGES.boxOpen.h}` }}>
-              <GiftGlow />
-              {lidOpen ? (
-                <div
-                  role="img"
-                  aria-label="กล่องของขวัญเปิดแล้ว"
-                  className="relative h-full w-full bg-no-repeat drop-shadow-2xl"
-                  style={{ backgroundImage: `url(${GIFT_IMAGES.boxOpen.file})`, ...spriteFrameStyle(GIFT_IMAGES.boxOpen, GIFT_IMAGES.boxOpen.frames - 1) }}
-                />
-              ) : (
-                <GiftSprite asset={GIFT_IMAGES.boxOpen} onDone={onLidDone} label="กล่องของขวัญกำลังเปิด" className="relative h-full w-full drop-shadow-2xl" />
-              )}
-              {/* G-05 sparkles: start as the lid pops (~frame 4 of the 10fps lid strip). */}
-              <GiftSparkles startMs={400} />
-            </div>
-            <div className="w-full rounded-3xl bg-[#2a1140]/55 px-5 py-4 backdrop-blur-sm">
-              <p className="text-sm text-white/90">ของขวัญนี้ถึง</p>
-              <h1 className="text-3xl font-extrabold text-amber-300">ถึง {name} 💛</h1>
-              <p className="text-white/95">มีคนคิดถึงคุณอยู่นะ… {effect === 'fireworks' ? 'สวัสดีปีใหม่ 🎆' : 'สุขสันต์เทศกาลแห่งความสุข 🎄'}</p>
-            </div>
-            <div className="mt-2 w-full">
-              <button type="button" onClick={goCreate} className="w-full rounded-full bg-gradient-to-r from-amber-400 to-rose-500 px-6 py-4 text-lg font-bold text-[#2a1140] shadow-lg active:scale-95">
-                สร้างของขวัญให้ {name} จริง ✨
-              </button>
-              <p className="mt-2 inline-block rounded-full bg-[#2a1140]/55 px-3 py-0.5 text-xs text-white/95">สร้างและดูตัวอย่างฟรี</p>
-              <button type="button" onClick={shareGame} className="mt-3 w-full rounded-full border border-white/40 bg-[#2a1140]/45 px-6 py-3 text-sm text-white backdrop-blur-sm active:scale-95">
-                แชร์เกมนี้ให้เพื่อน 🔗
-              </button>
-            </div>
-          </div>
-        )}
       </div>
+
+      {/* ---------- CARD + CTA (full width, outside the phone-width column) ---------- */}
+      {scene === 'card' && (
+        <GiftCardEditor
+          name={name}
+          initialBg={initialCardBg}
+          soundOn={soundOn}
+          onToggleSound={toggleSound}
+          onCta={goCreate}
+          onShare={shareGame}
+          onSaved={onCardSaved}
+        />
+      )}
 
       <audio ref={audioRef} src={GIFT_AUDIO.open.file} loop preload="none" className="hidden" aria-hidden="true" />
     </div>

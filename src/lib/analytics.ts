@@ -38,6 +38,7 @@ type EventName =
   | 'gift_code_done'
   | 'gift_open_done'
   | 'gift_cta_click'
+  | 'gift_card_saved'
   | 'gift_share_click';
 
 interface EventParams {
