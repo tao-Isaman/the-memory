@@ -44,7 +44,7 @@ export default function GiftGame() {
     () => (themeParam === 'newyear' ? 'fireworks' : themeParam === 'christmas' ? 'snow' : effectForDate()),
     [themeParam],
   );
-  // `?card=1..4` opens the card on that G05 design (the picker can still change it).
+  // `?card=1..6` opens the card on that G05 design (the picker can still change it).
   const initialCardBg = useMemo(() => cardBgFromParam(params.get('card'), GIFT_CARD_BGS.length), [params]);
   const audioRef = useRef<HTMLAudioElement>(null);
 

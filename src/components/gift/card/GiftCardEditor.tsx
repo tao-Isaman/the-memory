@@ -46,7 +46,7 @@ const SIDE_TOOLS_PX = 60;
 
 interface Props {
   name: string;
-  /** 0 = plain card, 1..4 = G05 design (from ?card=). */
+  /** 0 = plain card, 1..6 = G05 design (from ?card=). */
   initialBg: number;
   soundOn: boolean;
   onToggleSound: () => void;
