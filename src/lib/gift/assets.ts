@@ -78,15 +78,17 @@ export const GIFT_FRAMES: GiftImageAsset[] = Array.from({ length: 12 }, (_, i) =
   file: `/gift/frame-${i + 1}.webp`, w: 256, h: 256, frames: 1, desc: 'กรอบรูปทรงคริสต์มาส (ดาว ลูกบอล ลูกแก้วหิมะ หมวก ถุงมือ หัวใจ เทียน ถุงเท้า ขนมปังขิง ต้นไม้ สโนว์แมน กล่องของขวัญ)',
 }));
 
-// G05 card backgrounds (art: น้องหลิว 2026-12-15, cropped from her 2×2 draft sheet):
-// landscape 1600×1000 = the card's own units (lib/gift/card.ts), picked on the card screen
-// or via ?card=1..4. Index 0 in the picker is the plain cream card (no file).
+// G05 message-card backgrounds (art: น้องหลิว 2026-12-15, "message-frame-1..6", 900×600 → 1500×1000):
+// landscape 3:2 = the card's own units (lib/gift/card.ts), picked on the card screen
+// or via ?card=1..6. Index 0 in the picker is the plain cream card (no file).
 export const GIFT_CARD_BGS: GiftImageAsset[] = [
-  'ริบบิ้นแดง + ต้นคริสต์มาส + Merry Christmas',
-  'หิมะฟ้า ต้นสน สโนว์แมน',
-  'ขอบลายทางแดงเขียว + สโนว์แมน + Merry Christmas',
-  'พื้นครีม ดูเดิลรอบขอบ + Merry Christmas',
-].map((desc, i) => ({ file: `/gift/card-bg-${i + 1}.webp`, w: 1600, h: 1000, frames: 1, desc: `การ์ดแบบที่ ${i + 1}: ${desc}` }));
+  'ไฟประดับด้านบน + ต้นคริสต์มาสกับกล่องของขวัญตรงกลาง',
+  'ขอบริบบิ้นแดงลายทางเขียว + กล่องของขวัญมุมขวาล่าง',
+  'ทุ่งหิมะ ต้นสน สโนว์แมน บ้านหลังเล็ก',
+  'ลูกบอลคริสต์มาสแดงเขียวบนพื้นครีม',
+  'กรอบไฟหลากสีรอบการ์ด',
+  'พื้นฟ้าหิมะ + ราวแขวนขนมคริสต์มาส',
+].map((desc, i) => ({ file: `/gift/card-bg-${i + 1}.webp`, w: 1500, h: 1000, frames: 1, desc: `การ์ดแบบที่ ${i + 1}: ${desc}` }));
 
 // Particle sprites (optional — the effect falls back to ❄ / drawn dots).
 // G-05 snowflakes (art: น้องหลิว 2026-12-11): 3 designs, 128×128, picked at random per flake.

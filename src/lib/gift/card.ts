@@ -1,9 +1,9 @@
 // /gift card screen: pure model + maths for decorating the card.
 // No React/DOM here, so it runs under `node --test`. Everything is in CARD units
-// (a fixed 1600×1000 landscape card); the page scales it to the screen and the
+// (a fixed 1500×1000 (3:2) landscape card); the page scales it to the screen and the
 // PNG export draws the same model, so what you see is what you save.
 
-export const CARD_W = 1600;
+export const CARD_W = 1500;
 export const CARD_H = 1000;
 
 export type Pt = { x: number; y: number };
