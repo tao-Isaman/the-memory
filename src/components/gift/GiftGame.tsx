@@ -25,6 +25,10 @@ type Scene = 'intro' | 'unwrap' | 'code' | 'card';
 // One tap = one ribbon frame: frame 0 is the tied bow, the last frame is fully loosened.
 const UNWRAP_TAPS = Math.max(1, GIFT_IMAGES.ribbon.frames - 1);
 const DEFAULT_NAME = 'คนพิเศษ';
+// intro-card.webp 9-slice: 48 art px = the candy border up to its inner ink line, drawn 18 CSS px thick
+// (≈ the art's own scale at a ~340 px wide panel).
+const INTRO_SLICE = 48;
+const INTRO_BORDER_PX = 18;
 
 export default function GiftGame() {
   const params = useSearchParams();
@@ -52,6 +56,8 @@ export default function GiftGame() {
   const audioRef = useRef<HTMLAudioElement>(null);
   // G06 orange brush behind the name input (old dark pill if the art fails).
   const nameArt = useArtOk();
+  // G06 peach intro panel with the candy-cane border (old dark glass card if it fails).
+  const introArt = useArtOk();
 
   const go = useCallback((s: Scene) => setScene(s), []);
 
@@ -157,10 +163,35 @@ export default function GiftGame() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={GIFT_IMAGES.boxClosed.file} alt="กล่องของขวัญ" width={512} height={512} className="relative h-full w-full object-contain drop-shadow-2xl" />
             </div>
-            {/* Dark glass card keeps white text readable on the light, snowy backgrounds. */}
-            <div className="flex w-full flex-col items-center gap-3 rounded-3xl bg-[#2a1140]/55 px-5 py-4 backdrop-blur-sm">
+            {/* Peach panel (น้องหลิว G06) as a 9-slice border-image: the candy-cane border and corners
+                stay as drawn, only the plain peach middle stretches. Dark warm text on peach. Falls back
+                to the dark glass card (white text) if the art fails. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img {...introArt.imgProps} src={GIFT_UI.introCard.file} alt="" aria-hidden="true" className="hidden" />
+            <div
+              data-testid="gift-intro-panel"
+              data-art={introArt.ok ? 'intro-card' : undefined}
+              className={
+                introArt.ok
+                  ? 'flex w-full flex-col items-center gap-3 px-4 py-3 text-[#5a2d1a] drop-shadow-lg [text-shadow:none]'
+                  : 'flex w-full flex-col items-center gap-3 rounded-3xl bg-[#2a1140]/55 px-5 py-4 backdrop-blur-sm'
+              }
+              style={
+                introArt.ok
+                  ? {
+                      borderStyle: 'solid',
+                      borderWidth: INTRO_BORDER_PX,
+                      // edges + corners only: `round` on the middle would tile it and show a seam
+                      borderImage: `url(${GIFT_UI.introCard.file}) ${INTRO_SLICE} / ${INTRO_BORDER_PX}px / 0 round`,
+                      // the peach middle: a plain crop of the same watercolour, stretched (no seam)
+                      background: `url(${GIFT_UI.introCardFill.file}) center / 100% 100% no-repeat padding-box, #ffddc9`,
+                      backgroundClip: 'padding-box',
+                    }
+                  : undefined
+              }
+            >
             <h1 className="text-2xl font-bold">ข้างในมีของขวัญ<br />ถึงคนที่คุณคิดถึง… 🎁</h1>
-            <p className="text-white/90">ใส่ชื่อคนคนนั้น แล้วเปิดกล่องไปด้วยกัน</p>
+            <p className={introArt.ok ? 'font-medium text-[#6b3a22]' : 'text-white/90'}>ใส่ชื่อคนคนนั้น แล้วเปิดกล่องไปด้วยกัน</p>
             <div className="relative isolate w-full" data-art={nameArt.ok ? 'input-name' : undefined}>
               <input
                 value={nameInput}
