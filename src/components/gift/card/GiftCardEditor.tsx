@@ -8,6 +8,7 @@ import {
   type CardItem, type Pt, type Stroke, type TextItem,
 } from '@/lib/gift/card';
 import { CARD_BG, CARD_BORDER, CARD_BORDER_W, CARD_INSET, CARD_RADIUS, TEXT_PAD_TOP, exportCard } from './exportCard';
+import GiftArtButton from '../GiftArtButton';
 
 // /gift card screen (น้องหลิว's idea, boss 2026-12-15): after น้องปู opens, a landscape
 // card the viewer decorates — text boxes, finger/mouse drawing, Liu's frame-shape and
@@ -490,9 +491,14 @@ export default function GiftCardEditor({ name, initialBg, soundOn, onToggleSound
 
       {/* ---- the game's CTA under the card ---- */}
       <div className="relative z-20 flex shrink-0 items-center justify-center gap-2 px-3 pt-1" style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}>
-        <button type="button" onClick={onCta} className="min-w-0 truncate rounded-full bg-gradient-to-r from-amber-400 to-rose-500 px-5 py-2.5 font-bold text-[#2a1140] shadow-lg active:scale-95">
+        <GiftArtButton
+          onClick={onCta}
+          testId="gift-cta"
+          className="min-w-0 max-w-[22rem] flex-1 text-sm"
+          fallbackClassName="truncate rounded-full bg-gradient-to-r from-amber-400 to-rose-500 px-5 py-2.5 font-bold text-[#2a1140] shadow-lg active:scale-95"
+        >
           สร้างของขวัญให้ {name} จริง ✨
-        </button>
+        </GiftArtButton>
         <button type="button" onClick={onShare} aria-label="แชร์เกมนี้ให้เพื่อน" className="shrink-0 rounded-full border border-white/50 bg-[#2a1140]/60 px-4 py-2.5 text-sm text-white active:scale-95">
           แชร์ 🔗
         </button>
