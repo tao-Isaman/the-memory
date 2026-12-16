@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useRouter } from '@/i18n/navigation';
 import { trackEvent } from '@/lib/analytics';
 import { todayCode, todayCodeHint, effectForDate } from '@/lib/gift/date';
-import { GIFT_IMAGES, GIFT_AUDIO, GIFT_BACKGROUNDS, GIFT_CARD_BGS, GIFT_CONFETTI } from '@/lib/gift/assets';
+import { GIFT_IMAGES, GIFT_AUDIO, GIFT_BACKGROUNDS, GIFT_CARD_BGS, GIFT_CONFETTI, GIFT_PROGRESS, GIFT_UI } from '@/lib/gift/assets';
 import { cardBgFromParam } from '@/lib/gift/card';
 import GiftGlow from './GiftGlow';
 import GiftConfetti from './GiftConfetti';
@@ -14,6 +14,9 @@ import { spriteFrameStyle } from '@/lib/gift/sprite';
 import { setGiftCtx, giftCreateUrl } from '@/lib/gift/funnel';
 import GiftCodeScene from './GiftCodeScene';
 import GiftEffects from './GiftEffects';
+import GiftArtButton from './GiftArtButton';
+import GiftProgressBar from './GiftProgressBar';
+import { useArtOk } from './useArtOk';
 
 // intro → unwrap → code (น้องปู opens in place on the right code) → card (decorate the
 // card + the CTA into The Memory). The old reveal scene is folded into the card screen.
@@ -47,6 +50,8 @@ export default function GiftGame() {
   // `?card=1..6` opens the card on that G05 design (the picker can still change it).
   const initialCardBg = useMemo(() => cardBgFromParam(params.get('card'), GIFT_CARD_BGS.length), [params]);
   const audioRef = useRef<HTMLAudioElement>(null);
+  // G06 orange brush behind the name input (old dark pill if the art fails).
+  const nameArt = useArtOk();
 
   const go = useCallback((s: Scene) => setScene(s), []);
 
@@ -142,11 +147,11 @@ export default function GiftGame() {
       {(opening || scene === 'card') && <GiftEffects kind={effect} />}
 
       <div className="relative z-10 mx-auto flex h-full max-w-md flex-col">
-        {/* ---------- INTRO ----------
+        {/* ---------- INTRO ---------- (scrolls on a short landscape phone so the start button stays reachable)
             The intro box size w-[min(88vw,46vh)] is the mascot size on every scene
             (boss 2026-12-09); keep unwrap, code and reveal in step with it. */}
         {scene === 'intro' && (
-          <div className="flex h-full flex-col items-center justify-center gap-5 px-6 text-center">
+          <div className="flex h-full flex-col items-center justify-center-safe gap-5 overflow-y-auto px-6 py-4 text-center">
             <div className="relative aspect-square w-[min(88vw,46vh)] max-w-full">
               <GiftGlow />
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -156,21 +161,38 @@ export default function GiftGame() {
             <div className="flex w-full flex-col items-center gap-3 rounded-3xl bg-[#2a1140]/55 px-5 py-4 backdrop-blur-sm">
             <h1 className="text-2xl font-bold">ข้างในมีของขวัญ<br />ถึงคนที่คุณคิดถึง… 🎁</h1>
             <p className="text-white/90">ใส่ชื่อคนคนนั้น แล้วเปิดกล่องไปด้วยกัน</p>
-            <input
-              value={nameInput}
-              onChange={(e) => setNameInput(e.target.value.slice(0, 20))}
-              maxLength={20}
-              placeholder="ชื่อคนที่คุณคิดถึง (ข้ามได้)"
-              className="w-full rounded-full border border-white/30 bg-[#2a1140]/60 px-5 py-3 text-center text-lg text-white placeholder:text-white/60 focus:border-amber-300 focus:outline-none"
-            />
+            <div className="relative isolate w-full" data-art={nameArt.ok ? 'input-name' : undefined}>
+              <input
+                value={nameInput}
+                onChange={(e) => setNameInput(e.target.value.slice(0, 20))}
+                maxLength={20}
+                placeholder="ชื่อคนที่คุณคิดถึง (ข้ามได้)"
+                data-testid="gift-name-input"
+                className={
+                  nameArt.ok
+                    ? 'peer relative z-10 w-full rounded-full bg-transparent px-5 py-3.5 text-center text-lg font-semibold text-[#4a1942] [text-shadow:none] placeholder:font-normal placeholder:text-[#4a1942]/65 focus-visible:outline-none! focus:placeholder:text-transparent'
+                    : 'w-full rounded-full border border-white/30 bg-[#2a1140]/60 px-5 py-3 text-center text-lg text-white placeholder:text-white/60 focus:border-amber-300 focus:outline-none'
+                }
+              />
+              {nameArt.ok && (
+                // The brush glows while the input has focus (the focus cue, instead of a ring).
+                // eslint-disable-next-line @next/next/no-img-element
+                <img {...nameArt.imgProps} src={GIFT_UI.inputName.file} alt="" aria-hidden="true" draggable={false} className="pointer-events-none absolute -inset-x-3 inset-y-0 z-0 h-full w-[calc(100%+1.5rem)] max-w-none transition-[filter] duration-200 peer-focus:brightness-110 peer-focus:saturate-150 peer-focus:drop-shadow-[0_0_10px_rgba(255,200,120,0.9)] motion-reduce:transition-none" />
+              )}
             </div>
-            <button
-              type="button"
+            </div>
+            <GiftArtButton
               onClick={startGame}
-              className="w-full rounded-full bg-gradient-to-r from-rose-500 to-fuchsia-600 px-6 py-4 text-lg font-bold shadow-lg active:scale-95"
+              testId="gift-start"
+              className="w-full text-lg"
+              fallbackClassName="rounded-full bg-gradient-to-r from-rose-500 to-fuchsia-600 px-6 py-4 font-bold shadow-lg active:scale-95"
             >
               เปิดกล่องของขวัญ ✨
-            </button>
+            </GiftArtButton>
+            {/* Warm the ribbon-step progress art so the bar is ready on the next scene. */}
+            {[GIFT_PROGRESS.bg, GIFT_PROGRESS.track, GIFT_PROGRESS.fill, GIFT_PROGRESS.nodeOff, GIFT_PROGRESS.nodeOn].map((a) => (
+              <link key={a.file} rel="preload" as="image" href={a.file} />
+            ))}
           </div>
         )}
 
@@ -195,11 +217,18 @@ export default function GiftGame() {
                 style={{ backgroundImage: `url(${GIFT_IMAGES.ribbon.file})`, ...spriteFrameStyle(GIFT_IMAGES.ribbon, taps) }}
               />
             </button>
-            <div className="flex gap-2">
-              {Array.from({ length: UNWRAP_TAPS }).map((_, i) => (
-                <span key={i} className={`h-2 w-8 rounded-full ${i < taps ? 'bg-amber-300' : 'bg-white/20'}`} />
-              ))}
-            </div>
+            {/* G06 progress bar: one bow node per tap (old dots if the art is missing). */}
+            <GiftProgressBar
+              taps={taps}
+              total={UNWRAP_TAPS}
+              fallback={
+                <div className="flex gap-2">
+                  {Array.from({ length: UNWRAP_TAPS }).map((_, i) => (
+                    <span key={i} className={`h-2 w-8 rounded-full ${i < taps ? 'bg-amber-300' : 'bg-white/20'}`} />
+                  ))}
+                </div>
+              }
+            />
           </div>
         )}
 
