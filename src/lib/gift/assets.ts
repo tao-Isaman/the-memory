@@ -108,10 +108,17 @@ export const GIFT_PARTICLES = {
 // old CSS look if its file fails to load.
 export const GIFT_UI = {
   btnPrimary: { file: '/gift/btn-primary.webp', w: 899, h: 151, frames: 1, desc: 'ปุ่มหลักสีเขียวมีหิมะด้านบน 1 เฟรม (กด/ปิด ทำด้วย CSS) — ใช้ปุ่มเปิดกล่อง + ปุ่ม CTA หน้าการ์ด' },
+  // G06 batch 2 (น้องหลิว 2026-12-16): CTA stripes, share brush, intro panel, sound baubles.
+  btnCta: { file: '/gift/btn-cta.webp', w: 901, h: 149, frames: 1, desc: 'ปุ่ม CTA ลายลูกกวาดแดง/เขียว — "สร้างของขวัญให้ [ชื่อ] จริง" หน้าการ์ด' },
+  // Cut from the 968×130 stroke: both brush ends kept, the middle cross-faded out, so the
+  // small button shows a short stroke instead of a squashed long one.
+  btnShare: { file: '/gift/btn-share.webp', w: 364, h: 130, frames: 1, desc: 'พู่กันเขียวอ่อนหลังปุ่ม "แชร์" (ตัดกลางพู่กันออกให้สั้นลง ไม่บีบภาพ)' },
+  // 9-slice via CSS border-image: corners + candy border stay as drawn, the peach middle stretches.
+  introCard: { file: '/gift/intro-card.webp', w: 910, h: 444, frames: 1, desc: 'แผงพีชขอบลูกกวาด หลังข้อความ intro + ช่องใส่ชื่อ (9-slice ขอบ 70px)' },
   btnSecondary: { file: '/gift/btn-secondary.png', w: 600, h: 112, frames: 3, desc: 'ปุ่มรอง 9-slice 3 สถานะ (ยังไม่มี art)' },
   inputName: { file: '/gift/input-name.webp', w: 726, h: 98, frames: 1, desc: 'พู่กันสีส้มอ่อนหลังช่องใส่ชื่อ (ฉาก intro)' },
-  iconSoundOn: { file: '/gift/icon-sound-on.svg', w: 96, h: 96, frames: 1, desc: 'ไอคอนเสียงเปิด (ไม่มี = 🔊)' },
-  iconSoundOff: { file: '/gift/icon-sound-off.svg', w: 96, h: 96, frames: 1, desc: 'ไอคอนเสียงปิด (ไม่มี = 🔇)' },
+  iconSoundOn: { file: '/gift/icon-sound-on.webp', w: 127, h: 149, frames: 1, desc: 'ลูกบอลคริสต์มาสสีส้ม ลำโพง (ไม่มี = 🔊)' },
+  iconSoundOff: { file: '/gift/icon-sound-off.webp', w: 127, h: 149, frames: 1, desc: 'ลูกบอลสีส้ม ลำโพงมีกากบาทแดง (ไม่มี = 🔇)' },
   iconShare: { file: '/gift/icon-share.svg', w: 96, h: 96, frames: 1, desc: 'ไอคอนแชร์ (ไม่มี = 🔗)' },
 } as const satisfies Record<string, GiftImageAsset>;
 

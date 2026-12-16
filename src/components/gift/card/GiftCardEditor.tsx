@@ -9,6 +9,7 @@ import {
 } from '@/lib/gift/card';
 import { CARD_BG, CARD_BORDER, CARD_BORDER_W, CARD_INSET, CARD_RADIUS, TEXT_PAD_TOP, exportCard } from './exportCard';
 import GiftArtButton from '../GiftArtButton';
+import GiftSoundButton from '../GiftSoundButton';
 
 // /gift card screen (น้องหลิว's idea, boss 2026-12-15): after น้องปู opens, a landscape
 // card the viewer decorates — text boxes, finger/mouse drawing, Liu's frame-shape and
@@ -447,7 +448,7 @@ export default function GiftCardEditor({ name, initialBg, soundOn, onToggleSound
         <button type="button" aria-label="สติกเกอร์" className={`${btn} ${picker ? on : ''}`} onClick={() => { setPicker((p) => !p); setBgPicker(false); }}>⭐</button>
         <button type="button" aria-label="เลือกลายการ์ด" className={`${btn} ${bgPicker ? on : ''}`} onClick={() => { setBgPicker((p) => !p); setPicker(false); }}>🖼️</button>
         <button type="button" aria-label="บันทึกเป็นรูป" className={`${btn} bg-amber-400`} disabled={saving} onClick={save}>{saving ? '…' : '💾'}</button>
-        <button type="button" aria-label={soundOn ? 'ปิดเสียงเพลง' : 'เปิดเสียงเพลง'} className={btn} onClick={onToggleSound}>{soundOn ? '🔊' : '🔇'}</button>
+        <GiftSoundButton on={soundOn} onToggle={onToggleSound} fallbackClassName={btn} />
       </div>
 
       {/* ---- pickers (top of the screen, over the card's top edge) ---- */}
@@ -494,14 +495,24 @@ export default function GiftCardEditor({ name, initialBg, soundOn, onToggleSound
         <GiftArtButton
           onClick={onCta}
           testId="gift-cta"
+          variant="cta"
+          fallbackVariant="primary"
           className="min-w-0 max-w-[22rem] flex-1 text-sm"
           fallbackClassName="truncate rounded-full bg-gradient-to-r from-amber-400 to-rose-500 px-5 py-2.5 font-bold text-[#2a1140] shadow-lg active:scale-95"
         >
           สร้างของขวัญให้ {name} จริง ✨
         </GiftArtButton>
-        <button type="button" onClick={onShare} aria-label="แชร์เกมนี้ให้เพื่อน" className="shrink-0 rounded-full border border-white/50 bg-[#2a1140]/60 px-4 py-2.5 text-sm text-white active:scale-95">
+        <GiftArtButton
+          onClick={onShare}
+          variant="share"
+          testId="gift-share"
+          ariaLabel="แชร์เกมนี้ให้เพื่อน"
+          className="shrink-0 text-sm"
+          artClassName="h-11"
+          fallbackClassName="rounded-full border border-white/50 bg-[#2a1140]/60 px-4 py-2.5 font-normal text-white active:scale-95"
+        >
           แชร์ 🔗
-        </button>
+        </GiftArtButton>
       </div>
 
       {/* ---- text editor ---- */}
