@@ -25,10 +25,10 @@ type Scene = 'intro' | 'unwrap' | 'code' | 'card';
 // One tap = one ribbon frame: frame 0 is the tied bow, the last frame is fully loosened.
 const UNWRAP_TAPS = Math.max(1, GIFT_IMAGES.ribbon.frames - 1);
 const DEFAULT_NAME = 'คนพิเศษ';
-// intro-card.webp 9-slice: 70 art px of candy border/corner, drawn 26 CSS px thick
+// intro-card.webp 9-slice: 48 art px = the candy border up to its inner ink line, drawn 18 CSS px thick
 // (≈ the art's own scale at a ~340 px wide panel).
-const INTRO_SLICE = 70;
-const INTRO_BORDER_PX = 26;
+const INTRO_SLICE = 48;
+const INTRO_BORDER_PX = 18;
 
 export default function GiftGame() {
   const params = useSearchParams();
@@ -178,7 +178,15 @@ export default function GiftGame() {
               }
               style={
                 introArt.ok
-                  ? { borderStyle: 'solid', borderWidth: INTRO_BORDER_PX, borderImage: `url(${GIFT_UI.introCard.file}) ${INTRO_SLICE} fill / ${INTRO_BORDER_PX}px / 0 round` }
+                  ? {
+                      borderStyle: 'solid',
+                      borderWidth: INTRO_BORDER_PX,
+                      // edges + corners only: `round` on the middle would tile it and show a seam
+                      borderImage: `url(${GIFT_UI.introCard.file}) ${INTRO_SLICE} / ${INTRO_BORDER_PX}px / 0 round`,
+                      // the peach middle: a plain crop of the same watercolour, stretched (no seam)
+                      background: `url(${GIFT_UI.introCardFill.file}) center / 100% 100% no-repeat padding-box, #ffddc9`,
+                      backgroundClip: 'padding-box',
+                    }
                   : undefined
               }
             >

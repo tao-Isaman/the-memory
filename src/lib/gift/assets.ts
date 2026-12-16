@@ -114,7 +114,10 @@ export const GIFT_UI = {
   // small button shows a short stroke instead of a squashed long one.
   btnShare: { file: '/gift/btn-share.webp', w: 364, h: 130, frames: 1, desc: 'พู่กันเขียวอ่อนหลังปุ่ม "แชร์" (ตัดกลางพู่กันออกให้สั้นลง ไม่บีบภาพ)' },
   // 9-slice via CSS border-image: corners + candy border stay as drawn, the peach middle stretches.
-  introCard: { file: '/gift/intro-card.webp', w: 910, h: 444, frames: 1, desc: 'แผงพีชขอบลูกกวาด หลังข้อความ intro + ช่องใส่ชื่อ (9-slice ขอบ 70px)' },
+  introCard: { file: '/gift/intro-card.webp', w: 910, h: 444, frames: 1, desc: 'แผงพีชขอบลูกกวาด หลังข้อความ intro + ช่องใส่ชื่อ (9-slice ขอบ 48px)' },
+  // The peach middle of intro-card, cropped (no border) and stretched behind the text:
+  // a tiled border-image middle would show a seam.
+  introCardFill: { file: '/gift/intro-card-fill.webp', w: 360, h: 138, frames: 1, desc: 'เนื้อสีพีชตรงกลางของ intro-card (ตัดมาจากภาพเดียวกัน) ยืดเต็มแผง' },
   btnSecondary: { file: '/gift/btn-secondary.png', w: 600, h: 112, frames: 3, desc: 'ปุ่มรอง 9-slice 3 สถานะ (ยังไม่มี art)' },
   inputName: { file: '/gift/input-name.webp', w: 726, h: 98, frames: 1, desc: 'พู่กันสีส้มอ่อนหลังช่องใส่ชื่อ (ฉาก intro)' },
   iconSoundOn: { file: '/gift/icon-sound-on.webp', w: 127, h: 149, frames: 1, desc: 'ลูกบอลคริสต์มาสสีส้ม ลำโพง (ไม่มี = 🔊)' },
