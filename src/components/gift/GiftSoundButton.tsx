@@ -1,6 +1,7 @@
 'use client';
 
 import { GIFT_UI } from '@/lib/gift/assets';
+import { ICON_SIZE } from './GiftIconButton';
 import { useArtOk } from './useArtOk';
 
 /**
@@ -27,7 +28,8 @@ export default function GiftSoundButton({ on, onToggle, fallbackClassName }: { o
       data-testid="gift-sound"
       data-on={on || undefined}
       data-art="icon-sound"
-      className="relative h-12 w-11 transition-[transform,filter] duration-100 active:scale-90 active:brightness-90 motion-reduce:transition-none motion-reduce:active:scale-100"
+      style={{ aspectRatio: `${GIFT_UI.iconSoundOn.w} / ${GIFT_UI.iconSoundOn.h}` }}
+      className={`relative shrink-0 ${ICON_SIZE} transition-[transform,filter] duration-100 active:scale-90 active:brightness-90 motion-reduce:transition-none motion-reduce:active:scale-100`}
       onClick={onToggle}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}

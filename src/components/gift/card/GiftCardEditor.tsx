@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { GIFT_CARD_BGS, GIFT_FRAMES, GIFT_SNOWFLAKES } from '@/lib/gift/assets';
+import { GIFT_CARD_BGS, GIFT_FRAMES, GIFT_SNOWFLAKES, GIFT_UI } from '@/lib/gift/assets';
 import {
   CARD_H, CARD_W, ERASER_WIDTH, PEN_COLORS, PEN_WIDTH, TEXT_LINE_HEIGHT,
   clamp, handleTransform, itemHeight, newId, paintStroke, pinch, scaledFont, toCard, wrapText,
@@ -10,6 +10,7 @@ import {
 import { CARD_BG, CARD_BORDER, CARD_BORDER_W, CARD_INSET, CARD_RADIUS, TEXT_PAD_TOP, exportCard } from './exportCard';
 import GiftArtButton from '../GiftArtButton';
 import GiftSoundButton from '../GiftSoundButton';
+import GiftIconButton from '../GiftIconButton';
 
 // /gift card screen (น้องหลิว's idea, boss 2026-12-15): after น้องปู opens, a landscape
 // card the viewer decorates — text boxes, finger/mouse drawing, Liu's frame-shape and
@@ -428,9 +429,9 @@ export default function GiftCardEditor({ name, initialBg, soundOn, onToggleSound
       </div>
 
       {/* ---- tools (left: draw, right: add/background/save/sound) ---- */}
-      <div className="absolute left-2 top-1/2 z-20 flex -translate-y-1/2 flex-col gap-2" style={{ left: 'max(0.5rem, env(safe-area-inset-left))' }}>
-        <button type="button" aria-label="จัดวาง" className={`${btn} ${mode === 'arrange' ? on : ''}`} onClick={() => setMode('arrange')}>✋</button>
-        <button type="button" aria-label="วาดเขียน" className={`${btn} ${mode === 'draw' ? on : ''}`} onClick={() => { setMode('draw'); setSelected(null); }}>✏️</button>
+      <div className="absolute left-2 top-1/2 z-20 flex -translate-y-1/2 flex-col items-center gap-2 [@media(max-height:440px)]:gap-1" style={{ left: 'max(0.5rem, env(safe-area-inset-left))' }}>
+        <GiftIconButton art={GIFT_UI.iconArrange} emoji="✋" label="จัดวาง" testId="gift-tool-arrange" selected={mode === 'arrange'} fallbackClassName={`${btn} ${mode === 'arrange' ? on : ''}`} onClick={() => setMode('arrange')} />
+        <GiftIconButton art={GIFT_UI.iconDraw} emoji="✏️" label="วาดเขียน" testId="gift-tool-draw" selected={mode === 'draw'} fallbackClassName={`${btn} ${mode === 'draw' ? on : ''}`} onClick={() => { setMode('draw'); setSelected(null); }} />
         {mode === 'draw' && (
           <>
             {PEN_COLORS.map((c) => (
@@ -438,16 +439,16 @@ export default function GiftCardEditor({ name, initialBg, soundOn, onToggleSound
                 <span className="h-6 w-6 rounded-full" style={{ background: c }} />
               </button>
             ))}
-            <button type="button" aria-label="ยางลบ" className={`${btn} ${eraser ? on : ''}`} onClick={() => setEraser(true)}>🧽</button>
-            <button type="button" aria-label="ย้อนกลับ" className={`${btn} disabled:opacity-40`} disabled={!strokes.length} onClick={() => setStrokes((s) => s.slice(0, -1))}>↶</button>
+            <GiftIconButton art={GIFT_UI.iconEraser} emoji="🧽" label="ยางลบ" testId="gift-tool-eraser" selected={eraser} fallbackClassName={`${btn} ${eraser ? on : ''}`} onClick={() => setEraser(true)} />
+            <GiftIconButton art={GIFT_UI.iconUndo} emoji="↶" label="ย้อนกลับ" testId="gift-tool-undo" fallbackClassName={`${btn} disabled:opacity-40`} disabled={!strokes.length} onClick={() => setStrokes((s) => s.slice(0, -1))} />
           </>
         )}
       </div>
-      <div className="absolute top-1/2 z-20 flex -translate-y-1/2 flex-col gap-2" style={{ right: 'max(0.5rem, env(safe-area-inset-right))' }}>
-        <button type="button" aria-label="เพิ่มข้อความ" className={btn} onClick={addText}>T</button>
-        <button type="button" aria-label="สติกเกอร์" className={`${btn} ${picker ? on : ''}`} onClick={() => { setPicker((p) => !p); setBgPicker(false); }}>⭐</button>
-        <button type="button" aria-label="เลือกลายการ์ด" className={`${btn} ${bgPicker ? on : ''}`} onClick={() => { setBgPicker((p) => !p); setPicker(false); }}>🖼️</button>
-        <button type="button" aria-label="บันทึกเป็นรูป" className={`${btn} bg-amber-400`} disabled={saving} onClick={save}>{saving ? '…' : '💾'}</button>
+      <div className="absolute top-1/2 z-20 flex -translate-y-1/2 flex-col items-center gap-2 [@media(max-height:440px)]:gap-1" style={{ right: 'max(0.5rem, env(safe-area-inset-right))' }}>
+        <GiftIconButton art={GIFT_UI.iconText} emoji="T" label="เพิ่มข้อความ" testId="gift-tool-text" fallbackClassName={btn} onClick={addText} />
+        <GiftIconButton art={GIFT_UI.iconSticker} emoji="⭐" label="สติกเกอร์" testId="gift-tool-sticker" selected={picker} fallbackClassName={`${btn} ${picker ? on : ''}`} onClick={() => { setPicker((p) => !p); setBgPicker(false); }} />
+        <GiftIconButton art={GIFT_UI.iconCardBg} emoji="🖼️" label="เลือกลายการ์ด" testId="gift-tool-cardbg" selected={bgPicker} fallbackClassName={`${btn} ${bgPicker ? on : ''}`} onClick={() => { setBgPicker((p) => !p); setPicker(false); }} />
+        <GiftIconButton art={GIFT_UI.iconSave} emoji="💾" label="บันทึกเป็นรูป" testId="gift-tool-save" busy={saving ? '…' : undefined} fallbackClassName={`${btn} bg-amber-400`} disabled={saving} onClick={save} />
         <GiftSoundButton on={soundOn} onToggle={onToggleSound} fallbackClassName={btn} />
       </div>
 
