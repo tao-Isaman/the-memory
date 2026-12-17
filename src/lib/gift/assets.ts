@@ -120,8 +120,19 @@ export const GIFT_UI = {
   introCardFill: { file: '/gift/intro-card-fill.webp', w: 360, h: 138, frames: 1, desc: 'เนื้อสีพีชตรงกลางของ intro-card (ตัดมาจากภาพเดียวกัน) ยืดเต็มแผง' },
   btnSecondary: { file: '/gift/btn-secondary.png', w: 600, h: 112, frames: 3, desc: 'ปุ่มรอง 9-slice 3 สถานะ (ยังไม่มี art)' },
   inputName: { file: '/gift/input-name.webp', w: 726, h: 98, frames: 1, desc: 'พู่กันสีส้มอ่อนหลังช่องใส่ชื่อ (ฉาก intro)' },
-  iconSoundOn: { file: '/gift/icon-sound-on.webp', w: 127, h: 149, frames: 1, desc: 'ลูกบอลคริสต์มาสสีส้ม ลำโพง (ไม่มี = 🔊)' },
-  iconSoundOff: { file: '/gift/icon-sound-off.webp', w: 127, h: 149, frames: 1, desc: 'ลูกบอลสีส้ม ลำโพงมีกากบาทแดง (ไม่มี = 🔇)' },
+  // Baubles (น้องหลิว 2026-12-17, 160×160 → all cut with one box to 128×151 so the hangers line up).
+  iconSoundOn: { file: '/gift/icon-sound-on.webp', w: 128, h: 151, frames: 1, desc: 'ลูกบอลคริสต์มาสสีส้ม ลำโพง (ไม่มี = 🔊)' },
+  iconSoundOff: { file: '/gift/icon-sound-off.webp', w: 128, h: 151, frames: 1, desc: 'ลูกบอลสีส้ม ลำโพงมีกากบาทแดง (ไม่มี = 🔇)' },
+  // Card-editor tools (same bauble set). Only the normal state is drawn: selected = gold
+  // glow (CSS), disabled = faded. Any file failing → that button's old white circle + emoji.
+  iconArrange: { file: '/gift/icon-arrange.webp', w: 128, h: 151, frames: 1, desc: 'ลูกบอลแดง รูปมือ — โหมดจัดวาง (ไม่มี = ✋)' },
+  iconDraw: { file: '/gift/icon-draw.webp', w: 128, h: 151, frames: 1, desc: 'ลูกบอลเขียว ดินสอ — โหมดวาดเขียน (ไม่มี = ✏️)' },
+  iconEraser: { file: '/gift/icon-eraser.webp', w: 128, h: 151, frames: 1, desc: 'ลูกบอลเขียว ยางลบ (ไม่มี = 🧽)' },
+  iconUndo: { file: '/gift/icon-undo.webp', w: 128, h: 151, frames: 1, desc: 'ลูกบอลฟ้า ลูกศรย้อนกลับ (ไม่มี = ↶)' },
+  iconText: { file: '/gift/icon-text.webp', w: 128, h: 151, frames: 1, desc: 'ลูกบอลฟ้า ตัว T — เพิ่มข้อความ (ไม่มี = T)' },
+  iconSticker: { file: '/gift/icon-sticker.webp', w: 128, h: 151, frames: 1, desc: 'ลูกบอลแดง หน้ายิ้ม — สติกเกอร์ (ไม่มี = ⭐)' },
+  iconCardBg: { file: '/gift/icon-cardbg.webp', w: 128, h: 151, frames: 1, desc: 'ลูกบอลชมพู รูปภาพ — เลือกลายการ์ด (ไม่มี = 🖼️)' },
+  iconSave: { file: '/gift/icon-save.webp', w: 128, h: 151, frames: 1, desc: 'ลูกบอลเขียว ลูกศรดาวน์โหลด — บันทึกเป็นรูป (ไม่มี = 💾)' },
   iconShare: { file: '/gift/icon-share.svg', w: 96, h: 96, frames: 1, desc: 'ไอคอนแชร์ (ไม่มี = 🔗)' },
 } as const satisfies Record<string, GiftImageAsset>;
 
