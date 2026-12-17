@@ -5,8 +5,10 @@ import { Loader2, Receipt } from 'lucide-react';
 import { authFetch } from '@/lib/auth-fetch';
 
 /** Opens a claim's transfer slip. The image comes through the API (it checks who asks), never from a public link. */
-export default function SlipButton({ claimId, label, loadingLabel, errorLabel, className = '' }: {
-  claimId: string;
+export default function SlipButton({ claimId, src, label, loadingLabel, errorLabel, className = '' }: {
+  claimId?: string;
+  /** API path of the image; defaults to the referral claim's slip. */
+  src?: string;
   label: string;
   loadingLabel: string;
   errorLabel: string;
@@ -19,7 +21,7 @@ export default function SlipButton({ claimId, label, loadingLabel, errorLabel, c
     const tab = window.open('', '_blank');
     setState('loading');
     try {
-      const res = await authFetch(`/api/referral/claims/${encodeURIComponent(claimId)}/slip`);
+      const res = await authFetch(src ?? `/api/referral/claims/${encodeURIComponent(claimId ?? '')}/slip`);
       if (!res.ok) throw new Error(String(res.status));
       const url = URL.createObjectURL(await res.blob());
       if (tab) tab.location.href = url;

@@ -384,6 +384,50 @@ export interface Database {
         }
         Relationships: []
       }
+      payment_reports: {
+        Row: {
+          id: string
+          memory_id: string
+          user_id: string
+          slip_path: string
+          status: 'open' | 'unlocked' | 'not_found'
+          stripe_check: Json
+          admin_note: string | null
+          created_at: string
+          resolved_at: string | null
+        }
+        Insert: {
+          id?: string
+          memory_id: string
+          user_id: string
+          slip_path: string
+          status?: 'open' | 'unlocked' | 'not_found'
+          stripe_check?: Json
+          admin_note?: string | null
+          created_at?: string
+          resolved_at?: string | null
+        }
+        Update: {
+          id?: string
+          memory_id?: string
+          user_id?: string
+          slip_path?: string
+          status?: 'open' | 'unlocked' | 'not_found'
+          stripe_check?: Json
+          admin_note?: string | null
+          created_at?: string
+          resolved_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'payment_reports_memory_id_fkey'
+            columns: ['memory_id']
+            isOneToOne: false
+            referencedRelation: 'memories'
+            referencedColumns: ['id']
+          }
+        ]
+      }
       checkout_failures: {
         Row: {
           id: number

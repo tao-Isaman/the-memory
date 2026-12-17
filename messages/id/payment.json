@@ -31,5 +31,23 @@
     "body": "Pembayaran dibatalkan. Kenangan Anda tetap tersimpan dan menunggu pembayaran — Anda bisa mencoba membayar lagi kapan saja.",
     "note": "Kenangan Anda baru bisa dilihat orang lain setelah pembayaran selesai."
   },
-  "backToDashboard": "Kembali ke beranda"
+  "backToDashboard": "Kembali ke beranda",
+  "report": {
+    "link": "Sudah bayar tapi masih terkunci?",
+    "title": "Lampirkan bukti transfer",
+    "hint": "Kami cek ke Stripe dulu dan langsung membuka kunci jika pembayaran ditemukan. Jika tidak, tim kami akan memeriksa bukti transfer Anda (gambar jpg/png/webp, maks. 5 MB).",
+    "choose": "Pilih gambar bukti",
+    "send": "Kirim",
+    "sending": "Memeriksa...",
+    "cancel": "Batal",
+    "activated": "Kunci sudah terbuka.",
+    "reported": "Pembayaran belum ditemukan di Stripe. Tim kami sudah menerima laporan Anda dan akan memeriksa serta mengabari dalam 24 jam. Jika Anda membayar ke QR yang sudah kedaluwarsa, bank akan mengembalikan dana ke rekening Anda secara otomatis.",
+    "alreadyReported": "Kami sudah menerima bukti untuk kenangan ini dan sedang memeriksanya.",
+    "badFile": "Bukti harus berupa gambar jpg/png/webp maks. 5 MB.",
+    "error": "Gagal mengirim. Silakan coba lagi.",
+    "statusLabel": "Laporan bukti Anda: {status}",
+    "status_open": "Sedang diperiksa",
+    "status_unlocked": "Sudah dibuka",
+    "status_not_found": "Pembayaran tidak ditemukan"
+  }
 }

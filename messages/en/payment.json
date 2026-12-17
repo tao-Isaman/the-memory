@@ -31,5 +31,23 @@
     "body": "Your payment was cancelled. Your memory is safe and still waiting for payment — you can try again any time.",
     "note": "Your memory becomes visible to others once the payment is complete."
   },
-  "backToDashboard": "Back to home"
+  "backToDashboard": "Back to home",
+  "report": {
+    "link": "Paid but still locked?",
+    "title": "Attach your transfer slip",
+    "hint": "We check with Stripe first and unlock right away if the payment is there. If not, our team will check your slip (jpg/png/webp image, up to 5 MB).",
+    "choose": "Choose slip image",
+    "send": "Send",
+    "sending": "Checking...",
+    "cancel": "Cancel",
+    "activated": "Unlocked.",
+    "reported": "We can't find this payment in Stripe yet. Our team has your report and will check and get back to you within 24 hours. If you paid into an expired QR, your bank refunds it to your account automatically.",
+    "alreadyReported": "We already have a slip for this memory and are checking it.",
+    "badFile": "The slip must be a jpg/png/webp image up to 5 MB.",
+    "error": "Could not send. Please try again.",
+    "statusLabel": "Your slip report: {status}",
+    "status_open": "Being checked",
+    "status_unlocked": "Unlocked",
+    "status_not_found": "Payment not found"
+  }
 }

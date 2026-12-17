@@ -5,7 +5,8 @@ import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
 import HeartLoader from '@/components/HeartLoader';
-import { Users, BookHeart, LayoutDashboard, LogOut, ShieldAlert, Sparkles, Coins, HandCoins, Bell, Clock, Lightbulb } from 'lucide-react';
+import { Users, BookHeart, LayoutDashboard, LogOut, ShieldAlert, Sparkles, Coins, HandCoins, Bell, Clock, Lightbulb, Receipt } from 'lucide-react';
+import { authFetch } from '@/lib/auth-fetch';
 
 const ADMIN_EMAIL = process.env.NEXT_PUBLIC_ADMIN_EMAIL ?? '';
 
@@ -18,6 +19,16 @@ export default function AdminLayout({
   const router = useRouter();
   const pathname = usePathname();
   const [isAuthorized, setIsAuthorized] = useState(false);
+  // Open "paid but still locked" reports: a red count on the nav item.
+  const [openReports, setOpenReports] = useState(0);
+
+  useEffect(() => {
+    if (!isAuthorized) return;
+    authFetch('/api/admin/payment-reports?status=open')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((b) => setOpenReports(b?.openCount ?? 0))
+      .catch(() => {});
+  }, [isAuthorized, pathname]);
 
   useEffect(() => {
     if (!loading) {
@@ -79,6 +90,7 @@ export default function AdminLayout({
     { href: '/admin/insights', label: 'Insights', icon: Lightbulb },
     { href: '/admin/engagement', label: 'Time in App', icon: Clock },
     { href: '/admin/users', label: 'Users', icon: Users },
+    { href: '/admin/payment-reports', label: 'Payment Reports', icon: Receipt, badge: openReports },
     { href: '/admin/referral-claims', label: 'Referral Claims', icon: HandCoins },
     { href: '/admin/credits', label: 'Credits', icon: Coins },
     { href: '/admin/cartoons', label: 'Cartoons', icon: Sparkles },
@@ -109,6 +121,11 @@ export default function AdminLayout({
               >
                 <Icon size={20} />
                 <span className="font-medium">{item.label}</span>
+                {'badge' in item && item.badge ? (
+                  <span className="ml-auto min-w-6 px-1.5 py-0.5 rounded-full bg-red-500 text-white text-xs text-center">
+                    {item.badge}
+                  </span>
+                ) : null}
               </Link>
             );
           })}
