@@ -4,8 +4,14 @@ import type { ReactNode } from 'react';
 import type { GiftImageAsset } from '@/lib/gift/assets';
 import { useArtOk } from './useArtOk';
 
-/** Bauble size on screen: 44px wide (the tap-target minimum), height from the art. */
-export const ICON_W = 44;
+/**
+ * Bauble width on screen; height follows the art's aspect ratio.
+ * - Phones, any orientation: 44px (the tap-target minimum).
+ * - Large screens (≥768 wide AND ≥700 tall, i.e. iPad either way): bigger, because
+ *   44px looked tiny on an iPad.
+ * Kept as full literal classes so Tailwind can see them.
+ */
+export const ICON_SIZE = 'w-11 [@media(min-width:768px)_and_(min-height:700px)]:w-[60px]';
 
 /**
  * A round tool button drawn as one of น้องหลิว's Christmas baubles (2026-12-17).
@@ -48,8 +54,8 @@ export default function GiftIconButton({
     <button
       {...common}
       data-art={art.file.split('/').pop()?.replace(/\.\w+$/, '')}
-      className={`relative shrink-0 transition-[transform,filter,opacity] duration-100 active:scale-90 active:brightness-90 disabled:active:scale-100 disabled:active:brightness-100 motion-reduce:transition-none motion-reduce:active:scale-100 ${busy ? '' : 'disabled:opacity-40'}`}
-      style={{ width: ICON_W, height: (ICON_W * art.h) / art.w }}
+      className={`relative shrink-0 ${ICON_SIZE} transition-[transform,filter,opacity] duration-100 active:scale-90 active:brightness-90 disabled:active:scale-100 disabled:active:brightness-100 motion-reduce:transition-none motion-reduce:active:scale-100 ${busy ? '' : 'disabled:opacity-40'}`}
+      style={{ aspectRatio: `${art.w} / ${art.h}` }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
