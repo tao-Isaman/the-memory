@@ -7,6 +7,7 @@ import HeartIcon from './HeartIcon';
 import { trackEvent } from '@/lib/analytics';
 import { authFetch } from '@/lib/auth-fetch';
 import { readStoredUtm } from '@/lib/utm';
+import PaymentReport from './PaymentReport';
 
 interface PaymentButtonProps {
   memoryId: string;
@@ -136,6 +137,9 @@ export default function PaymentButton({
           </>
         )}
       </button>
+
+      {/* Paid but still locked? Attach the slip (asks Stripe first). */}
+      <PaymentReport memoryId={memoryId} />
     </div>
   );
 }
