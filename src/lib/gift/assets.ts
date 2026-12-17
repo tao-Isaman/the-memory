@@ -107,7 +107,7 @@ export const GIFT_PARTICLES = {
 // the art's aspect ratio so the snow caps never stretch. Each piece falls back to the
 // old CSS look if its file fails to load.
 export const GIFT_UI = {
-  btnPrimary: { file: '/gift/btn-primary.webp', w: 899, h: 151, frames: 1, desc: 'ปุ่มหลักสีเขียวมีหิมะด้านบน 1 เฟรม (กด/ปิด ทำด้วย CSS) — ใช้ปุ่มเปิดกล่อง + ปุ่ม CTA หน้าการ์ด' },
+  btnPrimary: { file: '/gift/btn-primary.webp', w: 899, h: 150, frames: 1, desc: 'ปุ่มหลักสีเขียวมีหิมะด้านบน 1 เฟรม (กด/ปิด ทำด้วย CSS) — ใช้ปุ่มเปิดกล่อง + ปุ่ม CTA หน้าการ์ด' },
   // G06 batch 2 (น้องหลิว 2026-12-16): CTA stripes, share brush, intro panel, sound baubles.
   btnCta: { file: '/gift/btn-cta.webp', w: 901, h: 149, frames: 1, desc: 'ปุ่ม CTA ลายลูกกวาดแดง/เขียว — "สร้างของขวัญให้ [ชื่อ] จริง" หน้าการ์ด' },
   // Cut from the 968×130 stroke: both brush ends kept, the middle cross-faded out, so the
@@ -125,21 +125,22 @@ export const GIFT_UI = {
   iconShare: { file: '/gift/icon-share.svg', w: 96, h: 96, frames: 1, desc: 'ไอคอนแชร์ (ไม่มี = 🔗)' },
 } as const satisfies Record<string, GiftImageAsset>;
 
-// Ribbon-step progress bar (G06, น้องหลิว 2026-12-16): bg / track / fill are one
-// 920×168 canvas (cropped from 1000×180), stacked. Nodes = UNWRAP_TAPS, spread along
-// the track (trackLeft..trackRight, px on that canvas) by lib/gift/progress.ts.
-// Nodes are cropped to the drawn circle and centred on one 80×80 canvas, so off→on
-// does not jump. Any file missing → the old dot bar.
+// Ribbon-step progress bar (G06, น้องหลิว 2026-12-16; taller frame 2026-12-17): bg / track /
+// fill are one 910×226 canvas (frame trimmed from 1000×300), stacked. The 12-16 track/fill
+// were re-fitted into the new frame's brown interior (3-slice: round ends scaled evenly,
+// middle stretched). Nodes = UNWRAP_TAPS, spread along the track (trackLeft..trackRight,
+// px on that canvas) by lib/gift/progress.ts; node size = nodeOn.w on that canvas (the
+// manifest test fails if they would overlap). Any file missing → the old dot bar.
 export const GIFT_PROGRESS = {
-  bg: { file: '/gift/progress-bg.webp', w: 920, h: 168, frames: 1, desc: 'กรอบน้ำตาลมีไฟประดับ' },
-  track: { file: '/gift/progress-track.webp', w: 920, h: 168, frames: 1, desc: 'รางสีชมพูอ่อน (ยังไม่ถึง)' },
-  fill: { file: '/gift/progress-fill.webp', w: 920, h: 168, frames: 1, desc: 'รางสีแดง (แกะแล้ว) — โค้ด clip ตามจำนวนแตะ' },
-  nodeOff: { file: '/gift/progress-node-off.webp', w: 80, h: 80, frames: 1, desc: 'วงกลมโบว์ชมพูอ่อน (ยังไม่แตะ)' },
-  nodeOn: { file: '/gift/progress-node-on.webp', w: 80, h: 80, frames: 1, desc: 'วงกลมโบว์แดง (แตะแล้ว)' },
-  trackLeft: 105,
-  trackRight: 785,
+  bg: { file: '/gift/progress-bg.webp', w: 910, h: 226, frames: 1, desc: 'กรอบน้ำตาลมีไฟประดับ' },
+  track: { file: '/gift/progress-track.webp', w: 910, h: 226, frames: 1, desc: 'รางสีชมพูอ่อน (ยังไม่ถึง)' },
+  fill: { file: '/gift/progress-fill.webp', w: 910, h: 226, frames: 1, desc: 'รางสีแดง (แกะแล้ว) — โค้ด clip ตามจำนวนแตะ' },
+  nodeOff: { file: '/gift/progress-node-off.webp', w: 110, h: 110, frames: 1, desc: 'วงกลมโบว์ชมพูอ่อน (ยังไม่แตะ)' },
+  nodeOn: { file: '/gift/progress-node-on.webp', w: 110, h: 110, frames: 1, desc: 'วงกลมโบว์แดง (แตะแล้ว)' },
+  trackLeft: 60,
+  trackRight: 805,
   /** Track centre line, px from the canvas top. */
-  trackY: 82,
+  trackY: 108,
 } as const;
 
 export interface GiftAudioAsset {

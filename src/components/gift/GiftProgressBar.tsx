@@ -9,7 +9,7 @@ import { useArtOk } from './useArtOk';
  * Ribbon-step progress bar on น้องหลิว's G06 art: frame → pale track → red fill
  * (clipped to the last node reached) → one bow node per tap. Fill and node changes
  * animate unless prefers-reduced-motion. Any layer missing → `fallback` (the old dots).
- * Landscape (iPad, phone on its side): the thin 5.5:1 strip grows past the box and the
+ * Landscape (iPad, phone on its side): the 4:1 frame grows past the box and the
  * max-w-md column so the bows stay readable. Portrait: up to 94vw (phone) but never past
  * the 400px column, so iPad portrait keeps the box width. Node size comes from assets.ts.
  */
