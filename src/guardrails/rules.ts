@@ -77,7 +77,9 @@ export function browserBundle(files: Files): Failure[] {
   return out;
 }
 
-const PAID_WRITERS = new Set(["src/app/api/webhook/stripe/route.ts", "src/app/api/payment/verify/route.ts", "src/app/api/cron/reconcile-payments/route.ts"]);
+const PAID_WRITERS = new Set(["src/app/api/webhook/stripe/route.ts", "src/app/api/payment/verify/route.ts", "src/app/api/cron/reconcile-payments/route.ts",
+  // shared activation used by checkout + reconcile; callers check Stripe says paid first
+  "src/lib/memory-activation.ts"]);
 // Server routes (service role) allowed to write ANY payment-controlled memories
 // column: the paid writers plus checkout, which stores the Stripe session id on
 // the pending memory. Everyone else is a client writer; the DB trigger

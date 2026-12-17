@@ -38,6 +38,9 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  // One line per verified event, so "did Stripe call us?" is answerable from Vercel logs.
+  console.log(`stripe webhook: ${event.type} ${event.id}`);
+
   const supabase = getSupabaseServiceClient();
 
   try {

@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
+import type Stripe from 'stripe';
 import { stripe } from '@/lib/stripe';
 import { getSupabaseServiceClient } from '@/lib/supabase-server';
 import {
-  getUserReferral,
-  markReferralDiscountUsed,
-  recordReferralConversion,
-} from '@/lib/referral';
-import { utmColsFromMetadata } from '@/lib/utm';
+  paidSessionsByMemory,
+  sessionBelongsTo,
+  type SessionLike,
+} from '@/lib/checkout-session';
+import { activateMemoryFromPaidSession } from '@/lib/memory-activation';
 
 // Safety net for async (PromptPay) payments that paid on Stripe's side but never
 // got activated here — e.g. the success page never ran (Safari discarded the tab)
@@ -47,6 +48,25 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'query failed' }, { status: 500 });
   }
 
+  // Every paid session in the window, not only the one stored on the row: a customer who
+  // pressed pay twice may have paid an earlier session after the row was pointed at a new
+  // one. One list call (paged) for the whole run instead of a lookup per memory.
+  let paidByMemory: Map<string, Stripe.Checkout.Session[]>;
+  try {
+    const complete: Stripe.Checkout.Session[] = [];
+    for await (const s of stripe.checkout.sessions.list({
+      status: 'complete',
+      created: { gte: Math.floor(Date.parse(since) / 1000) },
+      limit: 100,
+    })) {
+      complete.push(s);
+    }
+    paidByMemory = paidSessionsByMemory(complete as (Stripe.Checkout.Session & SessionLike)[]);
+  } catch (e) {
+    console.error('reconcile-payments: listing sessions failed:', e);
+    return NextResponse.json({ error: 'stripe list failed' }, { status: 502 });
+  }
+
   let checked = 0;
   let activated = 0;
   const activatedIds: string[] = [];
@@ -55,66 +75,32 @@ export async function GET(request: NextRequest) {
   for (const m of stuck || []) {
     checked++;
     try {
-      const session = await stripe.checkout.sessions.retrieve(
-        m.stripe_checkout_session_id as string,
-      );
-      if (session.payment_status !== 'paid') continue;
+      let paid = paidByMemory.get(m.id)?.[0] ?? null;
+      if (!paid) {
+        // Fallback: the stored session (e.g. created just before the window).
+        const stored = await stripe.checkout.sessions.retrieve(
+          m.stripe_checkout_session_id as string,
+        );
+        if (stored.payment_status === 'paid') paid = stored;
+      }
+      if (!paid) continue;
 
-      // H3: the row's stripe_checkout_session_id is (historically) client-writable, so a
-      // paid session id alone proves nothing — it could be someone else's paid session
-      // (readable pre-C3) pasted onto this pending row. Only activate when the session was
-      // actually issued FOR this memory and user. Checkout always stamps both
-      // (src/app/api/checkout/route.ts metadata). Mismatch/missing ⇒ skip + log.
-      if (
-        session.metadata?.memory_id !== m.id ||
-        (m.user_id != null && session.metadata?.user_id !== m.user_id)
-      ) {
+      // H3: only a session Stripe says was issued FOR this memory and user counts — the
+      // row's stored id was historically client-writable. Mismatch ⇒ skip + log.
+      if (!sessionBelongsTo(paid as Stripe.Checkout.Session & SessionLike, m.id, m.user_id ?? null)) {
         errors.push(`${m.id}: session/row mismatch — not activated`);
         console.warn(
-          `reconcile: skip ${m.id} — session ${m.stripe_checkout_session_id} metadata ` +
-            `memory_id=${session.metadata?.memory_id ?? 'null'} user_id=${session.metadata?.user_id ?? 'null'}`,
+          `reconcile: skip ${m.id} — session ${paid.id} metadata ` +
+            `memory_id=${paid.metadata?.memory_id ?? 'null'} user_id=${paid.metadata?.user_id ?? 'null'}`,
         );
         continue;
       }
 
-      const paymentIntentId =
-        typeof session.payment_intent === 'string'
-          ? session.payment_intent
-          : session.payment_intent?.id;
-
-      // Guarded update: only flips a row still pending, so referral side effects run once.
-      const { data: updated, error: updErr } = await supabase
-        .from('memories')
-        .update({
-          status: 'active',
-          stripe_payment_intent_id: paymentIntentId || null,
-          paid_at: new Date().toISOString(),
-          ...utmColsFromMetadata(session.metadata),
-        })
-        .eq('id', m.id)
-        .eq('status', 'pending')
-        .select('id');
-
-      if (updErr) {
-        errors.push(`${m.id}: ${updErr.message}`);
-        continue;
-      }
-      if (!updated || updated.length === 0) continue; // raced — already active
-
+      // Guarded on paid_at IS NULL inside; referral runs only for the call that flips it.
+      if (!(await activateMemoryFromPaidSession(supabase, m.id, m.user_id ?? null, paid))) continue;
       activated++;
       activatedIds.push(m.id);
-
-      if (session.metadata?.has_referral_discount === 'true' && m.user_id) {
-        try {
-          const referral = await getUserReferral(supabase, m.user_id);
-          if (referral?.referredBy && !referral.hasUsedReferralDiscount) {
-            await markReferralDiscountUsed(supabase, m.user_id);
-            await recordReferralConversion(supabase, referral.referredBy, m.user_id, m.id);
-          }
-        } catch (refErr) {
-          console.error(`reconcile referral error for ${m.id}:`, refErr);
-        }
-      }
+      console.log(`reconcile: activated ${m.id} from session ${paid.id}`);
     } catch (e) {
       errors.push(`${m.id}: ${e instanceof Error ? e.message : 'stripe error'}`);
     }
