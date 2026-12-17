@@ -9,6 +9,9 @@ import { useArtOk } from './useArtOk';
  * Ribbon-step progress bar on น้องหลิว's G06 art: frame → pale track → red fill
  * (clipped to the last node reached) → one bow node per tap. Fill and node changes
  * animate unless prefers-reduced-motion. Any layer missing → `fallback` (the old dots).
+ * Landscape (iPad, phone on its side): the thin 5.5:1 strip grows past the box and the
+ * max-w-md column so the bows stay readable. Portrait: up to 94vw (phone) but never past
+ * the 400px column, so iPad portrait keeps the box width. Node size comes from assets.ts.
  */
 export default function GiftProgressBar({ taps, total, fallback }: { taps: number; total: number; fallback: ReactNode }) {
   const { ok, imgProps } = useArtOk();
@@ -25,7 +28,7 @@ export default function GiftProgressBar({ taps, total, fallback }: { taps: numbe
       aria-valuemax={total}
       aria-valuenow={taps}
       data-testid="gift-progress"
-      className="relative w-[min(88vw,46vh)] max-w-full"
+      className="relative w-[min(94vw,46vh,400px)] max-w-none landscape:w-[min(88vw,72vh,640px)]"
       style={{ aspectRatio: `${P.bg.w} / ${P.bg.h}` }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
