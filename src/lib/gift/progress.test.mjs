@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { progressLayout } from './progress.ts';
-import { GIFT_PROGRESS } from './assets.ts';
+import { GIFT_IMAGES, GIFT_PROGRESS } from './assets.ts';
 
 const track = { left: 100, right: 700, width: 800 }; // px on the art canvas
 
@@ -39,4 +39,17 @@ test('manifest: every progress layer shares one canvas, nodes share one size', (
   for (const a of [t, fill]) assert.deepEqual([a.w, a.h], [bg.w, bg.h]);
   assert.deepEqual([nodeOff.w, nodeOff.h], [nodeOn.w, nodeOn.h]);
   assert.ok(GIFT_PROGRESS.trackLeft < GIFT_PROGRESS.trackRight && GIFT_PROGRESS.trackRight <= bg.w);
+});
+
+// Node size comes only from assets.ts (bigger node art = edit the manifest, no code).
+// Guard: the nodes must not overlap each other or hang off the canvas edges.
+test('manifest: nodes fit the track without overlapping (any nodeOn size)', () => {
+  const { bg, nodeOn, trackLeft, trackRight } = GIFT_PROGRESS;
+  const taps = Math.max(1, GIFT_IMAGES.ribbon.frames - 1); // same as GiftGame UNWRAP_TAPS
+  const nodes = progressLayout({ left: trackLeft, right: trackRight, width: bg.w }, taps, 0).nodes.map((n) => (n.xPct / 100) * bg.w);
+  const gap = taps > 1 ? nodes[1] - nodes[0] : Infinity;
+  assert.ok(nodeOn.w <= gap, `node ${nodeOn.w}px wider than the ${gap.toFixed(1)}px between nodes`);
+  assert.ok(nodes.at(-1) + nodeOn.w / 2 <= bg.w, 'last node hangs off the right edge');
+  assert.ok(nodes[0] - nodeOn.w / 2 >= 0, 'first node hangs off the left edge');
+  assert.ok(nodeOn.h <= bg.h, `node ${nodeOn.h}px taller than the ${bg.h}px frame`);
 });
