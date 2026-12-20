@@ -71,7 +71,7 @@
     },
     "slideshow": {
       "label": "Photo album",
-      "description": "Play 2-5 photos as a slideshow with a zoom effect"
+      "description": "Combine 2-5 photos into a pile of polaroids, tap one to bring it to the front"
     }
   },
   "editor": {

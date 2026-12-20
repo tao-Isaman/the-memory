@@ -71,7 +71,7 @@
     },
     "slideshow": {
       "label": "Album foto",
-      "description": "Gabungkan 2-5 foto jadi slideshow dengan efek zoom"
+      "description": "Gabungkan 2-5 foto jadi tumpukan polaroid, ketuk foto untuk menariknya ke depan"
     }
   },
   "editor": {
