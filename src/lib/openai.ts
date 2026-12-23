@@ -1,6 +1,12 @@
 import OpenAI from 'openai';
 import { toFile } from 'openai';
 
+// gpt-image-1.5 was shut down by OpenAI on 2026-12-01 (every call returned
+// "400 The model 'gpt-image-1.5' does not exist"). OpenAI's listed replacements are
+// gpt-image-2.6-flare / -sunburst; Flare is the fast one and is enough for this style transfer.
+// Overridable with OPENAI_IMAGE_MODEL so the next deprecation is an env change, not a deploy.
+const CARTOON_MODEL = process.env.OPENAI_IMAGE_MODEL || 'gpt-image-2.6-flare';
+
 export async function generateCartoonImage(
   templateBuffer: Buffer,
   userImageBuffer: Buffer
@@ -20,13 +26,18 @@ export async function generateCartoonImage(
   });
 
   const response = await openai.images.edit({
-    model: 'gpt-image-1.5',
+    model: CARTOON_MODEL,
     image: [templateFile, userFile],
     prompt:
       'Use style of first image apply to second image, Change the background to a soft pastel pink color.',
     size: '1024x1024',
     quality: 'medium',
   });
+
+  // Token usage (image models bill per token) so cost per cartoon is visible in the Vercel logs.
+  if (response.usage) {
+    console.log('cartoon usage', JSON.stringify({ model: CARTOON_MODEL, ...response.usage }));
+  }
 
   const imageData = response.data?.[0]?.b64_json;
   if (!imageData) {
