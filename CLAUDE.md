@@ -12,7 +12,7 @@ A **Digital Memory & Emotion Platform** (Thai-targeted) where users create memor
 - **Database**: Supabase (PostgreSQL with RLS)
 - **Authentication**: Supabase Auth (Google OAuth)
 - **Payment**: Stripe (Card & PromptPay) - API v2026-01-28
-- **AI Image Generation**: OpenAI GPT Image 1.5 (cartoon style transfer)
+- **AI Image Generation**: OpenAI GPT Image 2.6 Flare (cartoon style transfer; `OPENAI_IMAGE_MODEL` overrides)
 - **Image Upload**: Supabase Storage (WebP conversion, 0.85 quality)
 - **QR Code**: react-qrcode-logo
 - **Icons**: Lucide React 0.563.0
@@ -137,7 +137,7 @@ src/
 │   ├── cartoon.ts              # Cartoon CRUD + credit deduction/refund
 │   ├── constants.ts            # CARTOON_CREDIT_COST=10, PROFILE_COMPLETION_CREDITS=10
 │   ├── credits.ts              # Credit packages, balance, transactions CRUD
-│   ├── openai.ts               # OpenAI GPT Image 1.5 integration
+│   ├── openai.ts               # OpenAI GPT Image 2.6 Flare integration
 │   ├── storage.ts              # Memory/Story CRUD
 │   ├── supabase.ts             # Browser client
 │   ├── supabase-server.ts      # Server client (service role)
@@ -368,7 +368,7 @@ const pendingDiscounts = Math.max(0, paidCount - (claimedCount || 0));
 - **Optimistic locking** for credit deduction (prevents race conditions)
 - **Idempotent webhook handlers** (prevents duplicate credit grants via `stripe_checkout_session_id` check)
 - **WebP image conversion** (max 1200x1200, quality 0.85)
-- **OpenAI cartoon**: `gpt-image-1.5` with style template (`public/template/example.png`), 1024x1024 PNG output
+- **OpenAI cartoon**: `gpt-image-2.6-flare` (env `OPENAI_IMAGE_MODEL`; gpt-image-1.5 was shut down 2026-12-01) with style template (`public/template/example.png`), 1024x1024 PNG output
 - **Toast notifications** via `useToast()` hook (replaces all `alert()` calls)
 - **Credit balance** via global `CreditBalanceContext` + `useCreditBalance` hook
 - **GA4 analytics**: `trackEvent(event, params)` in `src/lib/analytics.ts` (12 event types)
