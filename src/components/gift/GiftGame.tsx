@@ -276,14 +276,16 @@ export default function GiftGame() {
           name={name}
           initialBg={initialCardBg}
           soundOn={soundOn}
-          onToggleSound={toggleSound}
+          onToggleSound={GIFT_AUDIO.open.file ? toggleSound : undefined}
           onCta={goCreate}
           onShare={shareGame}
           onSaved={onCardSaved}
         />
       )}
 
-      <audio ref={audioRef} src={GIFT_AUDIO.open.file} loop preload="none" className="hidden" aria-hidden="true" />
+      {GIFT_AUDIO.open.file && (
+        <audio ref={audioRef} src={GIFT_AUDIO.open.file} loop preload="none" className="hidden" aria-hidden="true" />
+      )}
     </div>
   );
 }
