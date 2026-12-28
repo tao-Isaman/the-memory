@@ -155,12 +155,13 @@ export const GIFT_PROGRESS = {
 } as const;
 
 export interface GiftAudioAsset {
-  file: string;
+  /** null = no music (the sound button is hidden). */
+  file: string | null;
   desc: string;
 }
 export const GIFT_AUDIO = {
-  // Placeholder: borrows the (rights-cleared) Loy Krathong track until a
-  // Christmas / New-Year piece is supplied. Swap `file` to the new track.
-  open: { file: '/audio/loykrathong-bgm.mp3', desc: 'เพลงตอนเปิดกล่อง — placeholder (ยืมเพลงลอยกระทง) เปลี่ยนเป็นเพลงคริสต์มาส/ปีใหม่ภายหลัง' },
-} as const satisfies Record<string, GiftAudioAsset>;
+  // Boss 2026-12-28: the borrowed Loy Krathong track is removed. No music until a
+  // Christmas / New-Year piece is supplied — set `file` to it and the sound button returns.
+  open: { file: null, desc: 'เพลงตอนเปิดกล่อง — ยังไม่มี (เอาเพลงลอยกระทงออกแล้ว) ใส่ไฟล์เพลงคริสต์มาส/ปีใหม่ที่นี่' },
+} as Record<'open', GiftAudioAsset>;
 export type GiftAudioKey = keyof typeof GIFT_AUDIO;

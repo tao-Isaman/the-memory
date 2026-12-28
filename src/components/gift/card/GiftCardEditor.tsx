@@ -52,7 +52,8 @@ interface Props {
   /** 0 = plain card, 1..6 = G05 design (from ?card=). */
   initialBg: number;
   soundOn: boolean;
-  onToggleSound: () => void;
+  /** Undefined = no music track, so no sound button. */
+  onToggleSound?: () => void;
   onCta: () => void;
   onShare: () => void;
   /** A PNG was made (for analytics). `bg` = background index. */
@@ -449,7 +450,7 @@ export default function GiftCardEditor({ name, initialBg, soundOn, onToggleSound
         <GiftIconButton art={GIFT_UI.iconSticker} emoji="⭐" label="สติกเกอร์" testId="gift-tool-sticker" selected={picker} fallbackClassName={`${btn} ${picker ? on : ''}`} onClick={() => { setPicker((p) => !p); setBgPicker(false); }} />
         <GiftIconButton art={GIFT_UI.iconCardBg} emoji="🖼️" label="เลือกลายการ์ด" testId="gift-tool-cardbg" selected={bgPicker} fallbackClassName={`${btn} ${bgPicker ? on : ''}`} onClick={() => { setBgPicker((p) => !p); setPicker(false); }} />
         <GiftIconButton art={GIFT_UI.iconSave} emoji="💾" label="บันทึกเป็นรูป" testId="gift-tool-save" busy={saving ? '…' : undefined} fallbackClassName={`${btn} bg-amber-400`} disabled={saving} onClick={save} />
-        <GiftSoundButton on={soundOn} onToggle={onToggleSound} fallbackClassName={btn} />
+        {onToggleSound && <GiftSoundButton on={soundOn} onToggle={onToggleSound} fallbackClassName={btn} />}
       </div>
 
       {/* ---- pickers (top of the screen, over the card's top edge) ---- */}
