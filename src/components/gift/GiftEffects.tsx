@@ -51,20 +51,70 @@ function Snow() {
 
 const FIREWORK_COLORS = ['#ffd369', '#ff6b6b', '#4ecdc4', '#c084fc', '#ffffff', '#ff9ecf'];
 
+// Dark outline round each burst so it still reads on the light, snowy backgrounds
+// (boss + Liu 2026-12-15: "พลุบนฉากขาวไม่ชัด" → "ลองใส่ขอบสีเข้มรอบพลุ").
+const FIREWORK_OUTLINE = '#6b4530'; // warm dark brown (Liu: brown, lighter than the purple)
+const FIREWORK_OUTLINE_PX = 3; // in the 256px art; scales with the burst
+
+/** Outline colour for a burst. Default: the brown above. `?outline=tint` (Liu's second option to
+ *  compare): a darker shade of the burst's own colour (white bursts keep the brown). */
+function outlineFor(color: string): string {
+  const mode = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('outline') : null;
+  if (mode !== 'tint' || color === '#ffffff') return FIREWORK_OUTLINE;
+  const n = parseInt(color.slice(1), 16);
+  const k = 0.55; // keep 55% of each channel = clearly darker, same hue
+  const ch = (v: number) => Math.round(v * k).toString(16).padStart(2, '0');
+  return `#${ch((n >> 16) & 255)}${ch((n >> 8) & 255)}${ch(n & 255)}`;
+}
+
 /** The white firework strip recoloured once per colour (canvas `source-atop`), keeping a little
- *  of the white so the burst core still glows. */
+ *  of the white so the burst core still glows, then laid over a dark outline. */
 function tintStrip(img: HTMLImageElement, color: string): HTMLCanvasElement {
-  const c = document.createElement('canvas');
-  c.width = img.naturalWidth;
-  c.height = img.naturalHeight;
-  const g = c.getContext('2d');
-  if (!g) return c;
-  g.drawImage(img, 0, 0);
-  g.globalCompositeOperation = 'source-atop';
-  g.globalAlpha = color === '#ffffff' ? 0 : 0.82;
-  g.fillStyle = color;
-  g.fillRect(0, 0, c.width, c.height);
-  return c;
+  const W = img.naturalWidth;
+  const H = img.naturalHeight;
+  const tinted = document.createElement('canvas');
+  tinted.width = W;
+  tinted.height = H;
+  const t = tinted.getContext('2d');
+  if (!t) return tinted;
+  t.drawImage(img, 0, 0);
+  t.globalCompositeOperation = 'source-atop';
+  t.globalAlpha = color === '#ffffff' ? 0 : 0.82;
+  t.fillStyle = color;
+  t.fillRect(0, 0, W, H);
+
+  // Outline: the burst's silhouette in the dark colour, stamped around it in 8 directions.
+  const shape = document.createElement('canvas');
+  shape.width = W;
+  shape.height = H;
+  const s = shape.getContext('2d');
+  if (!s) return tinted;
+  s.drawImage(img, 0, 0);
+  s.globalCompositeOperation = 'source-in';
+  s.fillStyle = outlineFor(color);
+  s.fillRect(0, 0, W, H);
+
+  const out = document.createElement('canvas');
+  out.width = W;
+  out.height = H;
+  const o = out.getContext('2d');
+  if (!o) return tinted;
+  const r = FIREWORK_OUTLINE_PX;
+  const fw = H; // frames are square (H×H) side by side; stamp per frame so outlines never bleed into a neighbour
+  for (let fx = 0; fx < W; fx += fw) {
+    o.save();
+    o.beginPath();
+    o.rect(fx, 0, fw, H);
+    o.clip();
+    for (let a = 0; a < 8; a++) {
+      const dx = Math.round(Math.cos((a * Math.PI) / 4) * r);
+      const dy = Math.round(Math.sin((a * Math.PI) / 4) * r);
+      o.drawImage(shape, fx, 0, fw, H, fx + dx, dy, fw, H);
+    }
+    o.restore();
+  }
+  o.drawImage(tinted, 0, 0);
+  return out;
 }
 
 function Fireworks() {
