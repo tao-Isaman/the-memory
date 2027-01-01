@@ -4,6 +4,7 @@ import { getSupabaseServiceClient } from '@/lib/supabase-server';
 import { getUserReferral, markReferralDiscountUsed, recordReferralConversion } from '@/lib/referral';
 import { addCredits } from '@/lib/credits';
 import { utmColsFromMetadata } from '@/lib/utm';
+import { describeFailedPayment } from '@/lib/checkout-failure';
 import Stripe from 'stripe';
 
 export async function POST(request: NextRequest) {
@@ -301,21 +302,21 @@ async function recordCheckoutFailure(
   outcome: 'async_payment_failed' | 'expired'
 ) {
   try {
-    let paymentMethod: string | null = null;
-    let failureCode: string | null = null;
-    let failureMessage: string | null = null;
-
     const paymentIntentId = typeof session.payment_intent === 'string'
       ? session.payment_intent
       : session.payment_intent?.id;
 
-    if (paymentIntentId) {
-      // Read-only lookup for the decline/failure reason.
-      const pi = await stripe.paymentIntents.retrieve(paymentIntentId);
-      const err = pi.last_payment_error;
-      paymentMethod = err?.payment_method?.type ?? pi.payment_method_types?.[0] ?? null;
-      failureCode = err?.decline_code ?? err?.code ?? null;
-      failureMessage = err?.message ?? null;
+    // Read-only lookup; expand the attached method so a PromptPay QR attempt is recognised.
+    const pi = paymentIntentId
+      ? await stripe.paymentIntents.retrieve(paymentIntentId, { expand: ['payment_method'] })
+      : null;
+    const detail = describeFailedPayment(pi as Parameters<typeof describeFailedPayment>[0]);
+    if (detail.qrShown && outcome === 'expired') {
+      // Searchable in Vercel logs; the admin view memories_maybe_paid_old_qr lists these too.
+      console.warn(
+        `old-qr alert: memory ${session.metadata?.memory_id ?? 'n/a'} session ${session.id} ` +
+          `expired after a PromptPay QR was shown (pi ${paymentIntentId}) — check Stripe/slip before unlocking`,
+      );
     }
 
     const { error } = await supabase.from('checkout_failures').upsert(
@@ -326,9 +327,10 @@ async function recordCheckoutFailure(
         purchase_type: session.metadata?.type === 'credits' ? 'credits' : 'memory',
         memory_id: session.metadata?.memory_id || null,
         user_id: session.metadata?.user_id || null,
-        payment_method: paymentMethod,
-        failure_code: failureCode,
-        failure_message: failureMessage,
+        payment_method: detail.paymentMethod,
+        qr_shown: detail.qrShown,
+        failure_code: detail.failureCode,
+        failure_message: detail.failureMessage,
         amount_total: session.amount_total,
         currency: session.currency,
         locale: session.locale ?? null,
