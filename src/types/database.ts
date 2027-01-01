@@ -394,6 +394,7 @@ export interface Database {
           memory_id: string | null
           user_id: string | null
           payment_method: string | null
+          qr_shown: boolean
           failure_code: string | null
           failure_message: string | null
           amount_total: number | null
@@ -411,6 +412,7 @@ export interface Database {
           memory_id?: string | null
           user_id?: string | null
           payment_method?: string | null
+          qr_shown?: boolean
           failure_code?: string | null
           failure_message?: string | null
           amount_total?: number | null
@@ -428,6 +430,7 @@ export interface Database {
           memory_id?: string | null
           user_id?: string | null
           payment_method?: string | null
+          qr_shown?: boolean
           failure_code?: string | null
           failure_message?: string | null
           amount_total?: number | null
